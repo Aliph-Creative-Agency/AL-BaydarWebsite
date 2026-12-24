@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { MapPin, X } from 'lucide-react'
 export const maps = 'https://www.google.com/maps/search/?api=1&query=Mount+of+Olives+Jerusalem'
 export const group = 'https://chat.whatsapp.com/IDQWaDgvgoo7E7T11h5wy0'
+export const instagram = 'https://www.instagram.com/al.baydr/'
 export const external = { target: '_blank', rel: 'noopener noreferrer' }
 export function Location() {
   return (

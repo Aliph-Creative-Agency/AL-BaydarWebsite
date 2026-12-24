@@ -270,6 +270,25 @@
     font-size: 27px;
   }
 }
+@media (max-width: 740px) {
+  .zoomer {
+    top: 152px;
+    bottom: auto;
+    grid-auto-flow: column;
+  }
+  .zoomer .glass {
+    width: 42px;
+    height: 42px;
+  }
+  .sharpening {
+    top: 78px;
+    bottom: auto;
+    left: 50%;
+    margin-left: -105px;
+    padding-block: 4px 7px;
+    font-size: 11px;
+  }
+}
 @media (max-width: 390px) {
   .counter {
     display: none;
@@ -325,6 +344,14 @@
   }
   .track {
     height: 100svh;
+  }
+  /* A cross-fade and a line drawn in place do not move the page. */
+  .photos img {
+    transform: none;
+    transition: opacity 1s ease !important;
+  }
+  .lined.seen svg {
+    animation: draw 0.8s 0.3s ease both !important;
   }
   .guideCopy > div {
     animation: fadeIn 0.6s ease !important;

@@ -114,6 +114,50 @@
   color: var(--ink);
   background: var(--card);
 }
+.zoomer {
+  position: absolute;
+  left: var(--edge);
+  bottom: 84px;
+  display: grid;
+  gap: 8px;
+}
+.zoomer .glass {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+.sharpening {
+  position: absolute;
+  bottom: 20px;
+  left: var(--edge);
+  width: 210px;
+  padding: 9px 15px 11px;
+  border-radius: 16px;
+  background: oklch(0.24 0.012 55 / 0.62);
+  backdrop-filter: blur(12px);
+  color: white;
+  font-size: 12px;
+  pointer-events: none;
+  /* Quick downloads finish before this appears. */
+  animation: fadeIn 0.3s 0.4s ease backwards;
+}
+.sharpening i {
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #ffffff40;
+}
+.sharpening b {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: right;
+  transition: transform 0.2s linear;
+}
 .startShow {
   margin-top: 20px;
 }
@@ -184,7 +228,7 @@ dialog.house::backdrop {
     linear-gradient(transparent, black var(--feather), black calc(100% - var(--feather)), transparent);
   mask-composite: intersect;
 }
-.stage[data-map] :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+.stage[data-map] :is(.stageHead, .roomNav, .sceneCopy, .tourTools, .zoomer) {
   opacity: 0;
 }
 .stage .psv-markers {
@@ -193,10 +237,10 @@ dialog.house::backdrop {
 .stage[data-map] .psv-markers {
   opacity: 0;
 }
-.stage :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+.stage :is(.stageHead, .roomNav, .sceneCopy, .tourTools, .zoomer) {
   transition: opacity 0.32s ease;
 }
-.stage:has(.house[data-motion='leaving']) :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+.stage:has(.house[data-motion='leaving']) :is(.stageHead, .roomNav, .sceneCopy, .tourTools, .zoomer) {
   opacity: 1;
   transition-delay: 0.85s;
 }
@@ -342,6 +386,12 @@ dialog.house::backdrop {
   gap: 5px;
   font-size: 14px;
   font-weight: 550;
+}
+.roomCard a small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 .roomCard a:hover {
   text-decoration: underline;

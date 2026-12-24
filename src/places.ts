@@ -7,9 +7,9 @@ export const rooms = {
   },
   office: {
     title: 'المكتب',
-    type: 'الاستقبال والإدارة',
-    lead: 'هون بتنظّم كل تفصيلة!',
-    text: 'استقبال، تنسيق، ومتابعة… من المكتب بتُدار الزيارات والطلبات وكل تفاصيل اليوم.',
+    type: 'مساحة عمل للمجتمعات والشركات',
+    lead: 'هون منبع الابتكار!',
+    text: 'قاعدة بتشتغل منها مجتمعات ومبادرات وشركات. هون بتطوّر مشاريعها، بتتبادل الخبرات، وبتحوّل الفكرة لشي حقيقي.',
   },
   ghars: {
     title: 'الغرس',
@@ -46,10 +46,23 @@ export const images = {
   khabia: 'pano-al-khabia.jpg',
   ghars: 'pano-al-ghars.jpg',
 }
+// Sharp versions replace the light image above once they arrive: a medium one while the
+// page scrolls past, and the full photograph after the visitor enters a room.
+export function sharpImage(id: Scene, maxTexture: number, entered: boolean) {
+  const { deviceMemory: memory } = navigator as { deviceMemory?: number }
+  const phone = Math.min(screen.width, screen.height) < 600
+  let width = phone ? 4096 : 6000
+  // Safari does not report memory, so iPhones stay on the medium photograph.
+  if (entered) width = phone && (memory ?? 0) < 8 ? 6000 : 8000
+  if (maxTexture < 8192 || (memory ?? 8) < 4) width = 4096
+  return { width, path: images[id].replace('.jpg', '-' + width + '.webp') }
+}
 export type Room = keyof typeof rooms
 export type Scene = keyof typeof images
 export type Target = Room | keyof typeof info
-export const points: Record<Scene, [Target, number, number][]> = {
+// Label position in the photograph. Where a label sits below writing, the last
+// number is the height the guided tour looks at instead.
+export const points: Record<Scene, [Target, number, number, number?][]> = {
   hall: [
     ['hasad', 0.39, 0.52],
     ['office', 0.607, 0.52],
@@ -60,7 +73,7 @@ export const points: Record<Scene, [Target, number, number][]> = {
   ],
   hasad: [
     ['hall', 0.484, 0.51],
-    ['board', 0.64, 0.54],
+    ['board', 0.64, 0.592, 0.54],
     ['desks', 0.3, 0.66],
   ],
   khabia: [
@@ -70,8 +83,8 @@ export const points: Record<Scene, [Target, number, number][]> = {
   ],
   ghars: [
     ['hall', 0.004, 0.55],
-    ['display', 0.465, 0.5],
-    ['board', 0.556, 0.53],
+    ['display', 0.465, 0.558, 0.51],
+    ['board', 0.556, 0.592, 0.54],
     ['seats', 0.5, 0.66],
   ],
 }

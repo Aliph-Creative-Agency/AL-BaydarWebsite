@@ -11,6 +11,8 @@ import {
   Play,
   Square,
   Gauge,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react'
 import { House, FloorPlan } from './House'
 import {
@@ -19,12 +21,14 @@ import {
   images,
   points,
   rooms,
+  sharpImage,
   spherical,
   turn,
   type Room,
   type Target,
   type Scene,
 } from './places'
+import { download } from './download'
 
 const labels = { ...rooms, ...info }
 function isScene(id: Target): id is Scene {
@@ -32,9 +36,14 @@ function isScene(id: Target): id is Scene {
 }
 // Frame the table above the navigation without moving its measured marker.
 function arrival(id: Scene) {
-  if (id === 'khabia') return { position: { yaw: 0.354, pitch: -0.31 }, zoom: 0 }
-  if (id === 'ghars') return { position: { yaw: 0.04, pitch: -0.2 }, zoom: 5 }
-  return { position: { yaw: 0, pitch: 0 }, zoom: 15 }
+  if (id === 'khabia') return { position: { yaw: 0.354, pitch: -0.27 }, zoom: rest(4) }
+  if (id === 'ghars') return { position: { yaw: 0.04, pitch: -0.2 }, zoom: rest(4) }
+  if (id === 'hasad') return { position: { yaw: 0.4, pitch: -0.05 }, zoom: rest() }
+  return { position: { yaw: 0, pitch: 0 }, zoom: rest() }
+}
+// A very wide lens shrinks the middle and smears the edges, so only upright screens use one.
+function rest(upright = 12) {
+  return innerWidth > innerHeight ? 29 : upright
 }
 const album = [
   ['community', 'مجتمع يلتقي وينتمي'],
@@ -69,6 +78,7 @@ type Controls = {
   pullBack: (value: number) => void
   visit: (id: Target) => void
   slide: (index: number | null) => void
+  zoom: (closer: boolean) => void
   guide: (step: number | null, stay?: number) => void
 }
 export default function Tour() {
@@ -112,6 +122,8 @@ export default function Tour() {
     return () => clearTimeout(timer)
   }, [step, room, pace])
   const [initialized, setInitialized] = useState(false)
+  // Share of the sharp image that has arrived, or null when nothing is loading.
+  const [quality, setQuality] = useState<number | null>(null)
   useEffect(() => {
     if (initialized) controls.current?.slide(slide)
   }, [slide, initialized])
@@ -137,7 +149,7 @@ export default function Tour() {
       progress = 0
     let dispose = () => {}
     async function init() {
-      const [{ Viewer, events }, { MarkersPlugin }, { gsap }, { ScrollTrigger }, { projector }] =
+      const [{ Viewer, events, SYSTEM }, { MarkersPlugin }, { gsap }, { ScrollTrigger }, { projector }] =
         await Promise.all([
           import('@photo-sphere-viewer/core'),
           import('@photo-sphere-viewer/markers-plugin'),
@@ -158,7 +170,9 @@ export default function Tour() {
         mousemove: false,
         mousewheel: false,
         touchmoveTwoFingers: true,
-        defaultZoomLvl: 15,
+        // Close enough to read the room signs in the photographs.
+        minFov: 15,
+        defaultZoomLvl: rest(),
         plugins: [MarkersPlugin],
         lang: { twoFingers: 'استخدم إصبعين للتحريك', loadError: 'تعذّر تحميل الصورة' },
       })
@@ -166,8 +180,70 @@ export default function Tour() {
         viewer.getPlugin<import('@photo-sphere-viewer/markers-plugin').MarkersPlugin>(MarkersPlugin)
       const reduce = matchMedia('(prefers-reduced-motion: reduce)')
       let trigger: ReturnType<typeof ScrollTrigger.create> | undefined
+      const sharpened = new Map<Scene, { url: string; width: number }>()
+      let fetching: AbortController | undefined,
+        gliding: object | undefined,
+        lifted = false,
+        moved = 0
+      // The fragment keeps the original name, which the projector looks for.
+      const source = (id: Scene) => sharpened.get(id)?.url ?? '/media/' + images[id]
+      async function sharpen(id: Scene) {
+        fetching?.abort()
+        const { width, path } = sharpImage(id, SYSTEM.maxTextureWidth, free)
+        const { connection } = navigator as {
+          connection?: { saveData?: boolean; effectiveType?: string }
+        }
+        if (
+          (sharpened.get(id)?.width ?? 0) >= width ||
+          connection?.saveData ||
+          /2g/.test(connection?.effectiveType || '')
+        ) {
+          setQuality(null)
+          return
+        }
+        const task = (fetching = new AbortController())
+        const current = () => !dead && fetching === task && scene === id
+        setQuality(0)
+        try {
+          const blob = await download('/media/' + path, task.signal, (part) => {
+            if (current()) setQuality(part)
+          })
+          if (!current()) return
+          const url = URL.createObjectURL(blob) + '#' + images[id]
+          const image = new Image()
+          image.src = url
+          try {
+            await image.decode()
+          } catch (error) {
+            URL.revokeObjectURL(url)
+            throw error
+          }
+          // Swap only while the view rests, so the upload never interrupts a movement.
+          while (current() && (loading || gliding || lifted || performance.now() - moved < 220))
+            await new Promise((done) => setTimeout(done, 90))
+          if (!current()) {
+            URL.revokeObjectURL(url)
+            return
+          }
+          const previous = sharpened.get(id)
+          sharpened.set(id, { url, width })
+          await viewer.setPanorama(url, { transition: false, showLoader: false })
+          if (previous) URL.revokeObjectURL(previous.url)
+        } catch {
+          // The light image stays in place.
+        } finally {
+          if (!dead && fetching === task) setQuality(null)
+        }
+      }
+      function glide(options: Parameters<typeof viewer.animate>[0]) {
+        const token = (gliding = {})
+        void viewer.animate(options).then(() => {
+          if (gliding === token) gliding = undefined
+        })
+      }
       function draw() {
         if (dead || free) return
+        moved = performance.now()
         const yaw = turn * progress
         viewer.rotate({ yaw, pitch: 0 })
         setRoom(chapter(yaw))
@@ -236,7 +312,7 @@ export default function Tour() {
         setBusy(true)
         markers.clearMarkers()
         try {
-          const ok = await viewer.setPanorama('/media/' + images[id], {
+          const ok = await viewer.setPanorama(source(id), {
             ...arrival(id),
             transition: fromMap ? false : { speed: 500, rotation: !reduce.matches },
           })
@@ -244,6 +320,7 @@ export default function Tour() {
             scene = id
             setRoom(id)
             mark()
+            void sharpen(id)
           }
         } catch {
           if (!dead) fail(true)
@@ -252,6 +329,20 @@ export default function Tour() {
           if (!dead) setBusy(false)
         }
       }
+      // Ctrl with the wheel, or a trackpad pinch. The plain wheel still scrolls the page.
+      function wheel(e: WheelEvent) {
+        if (!free || !e.ctrlKey) return
+        e.preventDefault()
+        moved = performance.now()
+        viewer.zoom(viewer.getZoomLevel() - e.deltaY * 0.12)
+      }
+      mount.current!.addEventListener('wheel', wheel, { passive: false })
+      viewer.addEventListener(events.DoubleClickEvent.type, (e) => {
+        const { data } = e as InstanceType<typeof events.DoubleClickEvent>
+        if (!free || loading) return
+        const close = viewer.getZoomLevel() > 70
+        glide({ yaw: data.yaw, pitch: data.pitch, zoom: close ? rest() : 88, speed: 650 })
+      })
       markers.addEventListener('select-marker', (e) => void visit(e.marker.id as Target))
       viewer.addEventListener(events.PanoramaErrorEvent.type, () => {
         if (!dead) {
@@ -267,12 +358,14 @@ export default function Tour() {
           if (dead) return
           start()
           setInitialized(true)
+          void sharpen('hall')
           reduce.addEventListener('change', start)
           let home: { yaw: number; pitch: number; zoom: number } | undefined
           controls.current = {
             // Lift out of the room: the panorama curls into a globe while the camera
             // turns to look down on it, meeting the model's view from above.
             pullBack(value) {
+              lifted = value > 0
               if (reduce.matches) return
               home ??= { ...viewer.getPosition(), zoom: viewer.getZoomLevel() }
               viewer.setOption('fisheye', value * 1.5)
@@ -294,12 +387,12 @@ export default function Tour() {
               }
               viewer.setOption('mousemove', false)
               markers.clearMarkers()
-              const [, x, y] = stops(scene)[index]
+              const [, x, label, y = label] = stops(scene)[index]
               // The visitor starts this tour, so it always glides instead of cutting.
               // Reduced motion keeps the pan but leaves out the push-in.
-              viewer.animate({
+              glide({
                 ...spherical(x, y),
-                zoom: reduce.matches ? viewer.getZoomLevel() : 32,
+                zoom: reduce.matches ? viewer.getZoomLevel() : 42,
                 speed: stay * 0.6,
                 easing: 'inOutSine',
               })
@@ -307,14 +400,14 @@ export default function Tour() {
             async slide(index) {
               if (index !== null) {
                 markers.clearMarkers()
-                const pose = { yaw: -0.018, pitch: 0.095, zoom: window.innerWidth < 700 ? 52 : 76 }
+                const pose = { yaw: -0.018, pitch: 0.095, zoom: window.innerWidth < 700 ? 42 : 61 }
                 if (reduce.matches) {
                   viewer.rotate(pose)
                   viewer.zoom(pose.zoom)
-                } else viewer.animate({ ...pose, speed: 620 })
+                } else glide({ ...pose, speed: 620 })
               } else if (free && !loading) {
                 viewer.stopAnimation()
-                viewer.zoom(15)
+                viewer.zoom(rest())
                 mark()
               }
               try {
@@ -345,6 +438,7 @@ export default function Tour() {
               viewer.setOption('mousemove', true)
               mark()
               if (id && scene !== id) await visit(id, true)
+              else void sharpen(scene)
             },
             async exit() {
               if (loading || !free) return
@@ -357,7 +451,7 @@ export default function Tour() {
               setStep(null)
               setSlide(null)
               viewer.stopAnimation()
-              viewer.zoom(15)
+              viewer.zoom(rest())
               setBubble(undefined)
               markers.clearMarkers()
               viewer.setOption('mousemove', false)
@@ -365,7 +459,8 @@ export default function Tour() {
                 scene = 'hall'
                 setBusy(true)
                 try {
-                  await viewer.setPanorama('/media/' + images.hall, { transition: false })
+                  await viewer.setPanorama(source('hall'), { transition: false })
+                  void sharpen('hall')
                 } catch {
                   if (!dead) fail(true)
                 } finally {
@@ -373,6 +468,12 @@ export default function Tour() {
                 }
               }
               draw()
+            },
+            zoom(closer) {
+              if (!free || loading) return
+              // Equal steps of magnification, from the full 90 degree lens down to 15.
+              const lens = (90 - viewer.getZoomLevel() * 0.75) * (closer ? 0.62 : 1 / 0.62)
+              glide({ zoom: Math.min(100, Math.max(0, (90 - lens) / 0.75)), speed: 350 })
             },
             visit,
           }
@@ -383,8 +484,11 @@ export default function Tour() {
         controls.current = null
         reduce.removeEventListener('change', start)
         trigger?.kill()
+        fetching?.abort()
+        mount.current?.removeEventListener('wheel', wheel)
         effects.dispose()
         viewer.destroy()
+        sharpened.forEach(({ url }) => URL.revokeObjectURL(url))
       }
     }
     init().catch(() => {
@@ -526,6 +630,14 @@ export default function Tour() {
           </div>
         ) : explore ? (
           <>
+            <div className="zoomer">
+              <button className="glass" aria-label="تقريب" title="تقريب" onClick={() => controls.current?.zoom(true)}>
+                <ZoomIn size={20} />
+              </button>
+              <button className="glass" aria-label="إبعاد" title="إبعاد" onClick={() => controls.current?.zoom(false)}>
+                <ZoomOut size={20} />
+              </button>
+            </div>
             <div className="roomNav">
               <div className="row guideRow">
                 <button
@@ -542,7 +654,7 @@ export default function Tour() {
                 <PaceMenu pace={pace} change={setPace} />
                 <span className="inline">
                   <MoveHorizontal />
-                  اسحب للتجوّل، أو استخدم إصبعين على الهاتف
+                  اسحب للتجوّل، واضغط مرتين للتقريب
                 </span>
               </div>
               <div className="row">
@@ -609,6 +721,21 @@ export default function Tour() {
                 مرّر للتجوّل بزاوية 360°
               </span>
             )}
+          </div>
+        )}
+        {quality !== null && !failed && !map && (
+          <div
+            className="sharpening"
+            role="progressbar"
+            aria-label="تحميل الصورة بدقة عالية"
+            aria-valuenow={Math.round(quality * 100)}
+          >
+            <span>
+              جارٍ تحسين دقة الصورة <bdi>{Math.round(quality * 100)}%</bdi>
+            </span>
+            <i>
+              <b style={{ transform: 'scaleX(' + quality + ')' }} />
+            </i>
           </div>
         )}
         <div className="progress" ref={line} />

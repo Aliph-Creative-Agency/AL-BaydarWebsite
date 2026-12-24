@@ -14,8 +14,7 @@
   --danger: oklch(0.577 0.245 27.325);
   --ease: cubic-bezier(0.2, 0.82, 0.2, 1);
   --edge: clamp(24px, 5.3vw, 110px);
-  --display: Amiri, serif;
-  font-family: 'Noto Sans Arabic Variable', sans-serif;
+  font-family: var(--body);
   color: var(--ink);
   background: var(--paper);
   scroll-padding-top: 70px;
@@ -95,7 +94,8 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 700;
+  /* Lifta has a single weight. Do not let browsers fake a bold one. */
+  font-weight: 400;
   line-height: 1.42;
   text-wrap: balance;
 }
@@ -423,12 +423,15 @@ nav a[aria-current='page']:not([href*='#']):after {
 }
 .lined svg {
   position: absolute;
-  inset-inline: -3%;
-  width: 106%;
-  height: 0.25em;
-  bottom: 0.02em;
+  inset-inline: 0;
+  width: 100%;
+  height: 0.17em;
+  bottom: -0.17em;
   fill: var(--gold);
-  animation: draw 0.75s 0.3s var(--ease) backwards;
+  clip-path: inset(0 0 0 100%);
+}
+.lined.seen svg {
+  animation: draw 0.8s 0.3s var(--ease) both;
 }
 @keyframes draw {
   from {
@@ -490,7 +493,7 @@ footer .circle:hover {
   display: flex;
   align-items: center;
   gap: 13px;
-  font: 500 14px/1 sans-serif;
+  font: 500 14px/1 var(--body);
   font-variant-numeric: tabular-nums;
   margin-left: 12px;
 }
@@ -617,7 +620,7 @@ main.wrap.contact::before {
   margin: 20px auto 24px;
 }
 .story .lead {
-  font: 700 clamp(23px, 2.2vw, 34px)/1.65 var(--display);
+  font: 700 clamp(21px, 1.9vw, 30px)/1.7 var(--secondary);
   color: var(--ink);
 }
 .story details {
@@ -669,7 +672,7 @@ details[open] summary svg {
   display: flex;
   align-items: center;
   gap: 18px;
-  font: 700 clamp(20px, 2.65vw, 43px)/1.5 var(--display);
+  font: 700 clamp(19px, 2.2vw, 35px)/1.5 var(--secondary);
 }
 .gallery,
 .cards {
@@ -819,7 +822,7 @@ details[open] summary svg {
   gap: 9px;
   padding: 7px 12px;
   white-space: nowrap;
-  font-family: 'Noto Sans Arabic Variable', sans-serif;
+  font-family: var(--body);
   line-height: 1.7;
 }
 .door span {

@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, RotateCw, Plus, Minus, Maximize, Scan, X, ArrowUpLeft } from 'lucide-react'
 import { images, rooms, type Room, type Scene } from './places'
 import type { createMap } from './mapScene'
-import { external } from './common'
+import { Link } from '@tanstack/react-router'
+import { external, instagram } from './common'
+import { useWorkshops } from './api'
+import { date } from './model'
 import './house.css'
 
 const loadMap = () => import('./mapScene')
@@ -82,12 +85,32 @@ export function FloorPlan({ room, open, busy }: { room: Room; open: () => void; 
     </div>
   )
 }
-const posts: Record<Room, [string, string]> = {
-  hall: ['إيفنت البيدر الشهري', 'DgDWGamD44e'],
-  khabia: ['لعبة مافيا', 'Df2QY06ipd5'],
-  hasad: ['من المعلومة لتطبيق', 'DfmznQWCeM7'],
-  ghars: ['مملكة الصلصال', 'DffPiSbGCBC'],
-  office: ['ديسمبر في البيدر', 'DgzP9mSCYaR'],
+// Follows the staff dashboard, so it never needs updating by hand.
+function Latest() {
+  const { rows, error } = useWorkshops()
+  const next = rows
+    ?.filter((w) => !w.completed && w.remaining > 0)
+    .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time))[0]
+  if (next)
+    return (
+      <Link to="/workshops/$slug" params={{ slug: next.slug }}>
+        <span>
+          <small>الورشة القادمة · {date(next.day)}</small>
+          {next.title}
+        </span>
+        <ArrowUpLeft size={17} />
+      </Link>
+    )
+  if (!rows && !error) return null
+  return (
+    <a href={instagram} {...external}>
+      <span>
+        {rows && <small>ما في ورش متاحة للحجز حالياً</small>}
+        تابع جديد البيدر على إنستغرام
+      </span>
+      <ArrowUpLeft size={17} />
+    </a>
+  )
 }
 export function House({
   room,
@@ -177,7 +200,6 @@ export function House({
     map.current?.update(selected)
   }, [selected, status])
   const place = rooms[selected]
-  const [title, post] = posts[selected]
   return (
     <dialog
       ref={box}
@@ -260,10 +282,7 @@ export function House({
           ) : (
             <small>الجولة المصوّرة غير متاحة لهذه الغرفة بعد.</small>
           )}
-          <a href={'https://www.instagram.com/al.baydr/p/' + post + '/'} {...external}>
-            من أنشطة البيدر · {title}
-            <ArrowUpLeft size={17} />
-          </a>
+          <Latest />
         </aside>
       </div>
     </dialog>

@@ -14,8 +14,7 @@
     "preview:check": "node scripts/preview.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans-arabic": "^5",
-    "@fontsource/amiri": "^5",
+    "@fontsource-variable/cairo": "^5.3.1",
     "@photo-sphere-viewer/core": "^5",
     "@photo-sphere-viewer/markers-plugin": "^5",
     "@sentry/react": "^10",

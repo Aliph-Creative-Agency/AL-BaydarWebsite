@@ -16,13 +16,13 @@ import {
   Plus,
 } from 'lucide-react'
 import { FaInstagram, FaFacebookF, FaLinkedinIn, FaTiktok, FaWhatsapp } from 'react-icons/fa6'
-import { Mark, Wheat, Location, external, group, maps, Dialog } from './common'
+import { Mark, Wheat, Location, external, group, instagram, maps, Dialog } from './common'
 import { useWorkshops } from './api'
 import { WorkshopList } from './workshops'
 import Tour from './Tour'
 
 const socials = [
-  ['إنستغرام', 'https://www.instagram.com/al.baydr/', FaInstagram],
+  ['إنستغرام', instagram, FaInstagram],
   ['فيسبوك', 'https://www.facebook.com/people/Al-Baydar/61591810820698/', FaFacebookF],
   ['لينكدإن', 'https://www.linkedin.com/company/al-baydar', FaLinkedinIn],
   ['تيك توك', 'https://www.tiktok.com/@albaydr1', FaTiktok],
@@ -147,7 +147,29 @@ const moments = [
 const photos = ['albaydar-spaces-backdrop.webp', ...moments.map(([id]) => 'about-' + id + '1600.webp')]
 function Hero({ topics }: { topics: string[] }) {
   const [slide, setSlide] = useState(0)
-  const hero = useRef<HTMLElement>(null)
+  const [paused, pause] = useState(false)
+  const [seen, see] = useState(false)
+  const hero = useRef<HTMLElement>(null),
+    word = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (paused) return
+    const timer = setInterval(() => {
+      if (document.hidden || scrollY > innerHeight) return
+      const next = (slide + 1) % photos.length
+      // Never fade to a photo that is still downloading.
+      if (hero.current?.querySelectorAll<HTMLImageElement>('.photos img')[next].complete) setSlide(next)
+    }, 6000)
+    return () => clearInterval(timer)
+  }, [slide, paused])
+  // Draw the line again each time the word comes back into view.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([event]) => see(event.isIntersecting), {
+      threshold: 0.6,
+      rootMargin: '-74px 0px 0px',
+    })
+    observer.observe(word.current!)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const move = () => {
@@ -177,7 +199,7 @@ function Hero({ topics }: { topics: string[] }) {
           </span>
           <span>
             بيتٌ للمعرفة{' '}
-            <span className="lined">
+            <span className={'lined ' + (seen ? 'seen' : '')} ref={word}>
               والحِرفة
               <svg aria-hidden="true" viewBox="0 0 160 13" preserveAspectRatio="none">
                 <path d="M1 9Q59 -4 159 5L150 8Q88 5 32 11L40 8Q24 9 1 12Z" />
@@ -203,19 +225,12 @@ function Hero({ topics }: { topics: string[] }) {
         <div className="row slides" dir="ltr">
           <button
             className="circle"
-            aria-label="الصورة السابقة"
-            onClick={() => setSlide((slide + 3) % 4)}
+            aria-label={paused ? 'تشغيل تبديل الصور' : 'إيقاف تبديل الصور'}
+            onClick={() => pause(!paused)}
           >
-            <ArrowLeft />
+            {paused ? <Play /> : <Pause />}
           </button>
-          <button
-            className="circle"
-            aria-label="الصورة التالية"
-            onClick={() => setSlide((slide + 1) % 4)}
-          >
-            <ArrowRight />
-          </button>
-          <div aria-live="polite" className="counter">
+          <div className="counter">
             0{slide + 1}
             <span>
               <i style={{ width: (slide + 1) * 25 + '%' }} />

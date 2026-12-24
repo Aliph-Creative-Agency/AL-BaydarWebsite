@@ -1,0 +1,39 @@
+/* The original Al Baydar typefaces: Lifta for titles, The Year of Handicrafts
+   for subtitles and labels, Cairo for reading text and controls. */
+@font-face {
+  font-family: 'Lifta';
+  src: url('./fonts/lifta.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'The Year of Handicrafts';
+  src: url('./fonts/handicrafts-regular.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'The Year of Handicrafts';
+  src: url('./fonts/handicrafts-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --body: 'Cairo Variable', sans-serif;
+  --secondary: 'The Year of Handicrafts', 'Cairo Variable', sans-serif;
+  --display: 'Lifta', 'The Year of Handicrafts', 'Cairo Variable', sans-serif;
+}
+.story h2 span,
+.story .lead,
+.story summary,
+.values span,
+.gallery strong,
+.cover span,
+.sceneCopy strong,
+.showControls strong,
+.modelButton > span,
+.roomCard strong,
+.roomCard select,
+.pin,
+.closing p {
+  font-family: var(--secondary);
+  font-weight: 700;
+}

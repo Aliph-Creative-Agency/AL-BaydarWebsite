@@ -10,8 +10,8 @@ import {
 } from '@tanstack/react-router'
 import { Home, Contact, SiteHeader, SiteFooter } from './site'
 import { Listing, Detail } from './workshops'
-import '@fontsource-variable/noto-sans-arabic/wght.css'
-import '@fontsource/amiri/arabic-700.css'
+import '@fontsource-variable/cairo/wght.css'
+import './fonts.css'
 import './style.css'
 
 const Admin = lazy(() => import('./admin'))

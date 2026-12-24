@@ -16,7 +16,7 @@ Keep .env private. The server reads its Supabase connection from that file. Loca
 
 ## Explore the building
 
-Open [Spaces](http://127.0.0.1:4180/#community) and pull down or tap the **مجسّم البيدر** floor plan. Drag to orbit the model and select a room. Choose **ادخل بزاوية 360°** to enter the room, or close the model to return to the previous view. Selecting an object in the panorama opens its description along the edge. The model illustrates the layout with approximate dimensions. The hall, الغرس, الخابية and الحصاد link to actual panoramas with guided camera tours and a speed menu. The office has a description only. In the hall, choose **شاشة العرض** to project community photos.
+Open [Spaces](http://127.0.0.1:4180/#community) and pull down or tap the **مجسّم البيدر** floor plan. Drag to orbit the model and select a room. Choose **ادخل بزاوية 360°** to enter the room, or close the model to return to the previous view. Selecting an object in the panorama opens its description along the edge. The model illustrates the layout with approximate dimensions. The hall, الغرس, الخابية and الحصاد link to actual panoramas with guided camera tours and a speed menu. Double-click, the zoom buttons, or Ctrl with the wheel bring boards and signs closer. The full photographs load only after entering a room. The office has a description only. In the hall, choose **شاشة العرض** to project community photos.
 
 With the local server running and Chrome installed, run `node scripts/tour-check.mjs` to exercise the model and panoramas on desktop and a reduced-motion mobile viewport. Screenshots go in `.qa/`.
 

@@ -55,8 +55,7 @@
 }
 .records h2 {
   font:
-    700 22px/1.6 'Noto Sans Arabic Variable',
-    sans-serif;
+    700 22px/1.6 var(--secondary);
 }
 .tools {
   margin: 20px 0;

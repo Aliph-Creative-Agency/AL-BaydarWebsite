@@ -13,10 +13,6 @@ for (const name of [
   'workshop-coffee.jpg',
   'workshop-calligraphy.jpg',
   'workshop-photography.jpg',
-  'pano-main-hall.jpg',
-  'pano-al-khabia.jpg',
-  'pano-al-hasad.jpg',
-  'pano-al-ghars.jpg',
 ])
   await copyFile(dir + name, out + name)
 for (const name of ['about-community', 'about-guidance', 'about-craft', 'H-01-Locaiton']) {
@@ -26,6 +22,23 @@ for (const name of ['about-community', 'about-guidance', 'about-craft', 'H-01-Lo
       .resize(width)
       .webp({ quality: 82 })
       .toFile(out + name + width + '.webp')
+}
+// The light panorama shows first, then sharp versions replace it. Only the full
+// photograph is compressed gently enough for writing on boards and signs.
+for (const name of ['pano-main-hall', 'pano-al-hasad', 'pano-al-khabia', 'pano-al-ghars']) {
+  await sharp(dir + name + '.jpg')
+    .resize(2048)
+    .jpeg({ quality: 80 })
+    .toFile(out + name + '.jpg')
+  for (const [width, quality] of [
+    [4096, 88],
+    [6000, 90],
+    [8000, 95],
+  ])
+    await sharp(dir + name + '.jpg')
+      .resize(width)
+      .webp({ quality, smartSubsample: true })
+      .toFile(out + name + '-' + width + '.webp')
 }
 const ffmpeg =
   process.env.FFMPEG ||
