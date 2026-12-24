@@ -1,0 +1,156 @@
+.admin,
+.login {
+  min-height: 100svh;
+  background: oklch(0.965 0.014 88);
+  font-size: 15px;
+}
+.login {
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    linear-gradient(oklch(0.31 0.115 29 / 0.73), oklch(0.31 0.115 29 / 0.8)),
+    url(/media/albaydar-spaces-backdrop.webp) center/cover;
+}
+.login form {
+  width: min(100%, 460px);
+  gap: 13px;
+  min-width: 0;
+}
+.login h1,
+.adminHeading h1 {
+  font-size: 36px;
+}
+.login .mark {
+  width: 81px;
+}
+.admin {
+  padding: 0 4vw 50px;
+}
+.adminTop {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.adminTop .row {
+  gap: 20px;
+}
+.adminTop button {
+  gap: 7px;
+}
+.adminTop svg,
+.actions svg {
+  width: 19px;
+}
+.adminHeading {
+  margin: 36px 0 20px;
+}
+.admin button:hover:not(.btn, .chip) {
+  color: var(--accent);
+}
+.records {
+  background: white;
+  padding: 26px;
+  border-radius: 16px;
+  margin-top: 24px;
+}
+.records h2 {
+  font:
+    700 22px/1.6 'Noto Sans Arabic Variable',
+    sans-serif;
+}
+.tools {
+  margin: 20px 0;
+}
+.tools > div {
+  max-width: 100%;
+}
+.tools input[type='search'],
+.tools select {
+  width: min(300px, 100%);
+  font-size: 14px;
+}
+.scrollTable {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: max-content;
+  max-width: 300px;
+}
+th {
+  background: var(--sand);
+  white-space: nowrap;
+}
+td bdi {
+  display: block;
+  width: max-content;
+  max-width: min(260px, 55vw);
+  overflow-wrap: anywhere;
+}
+td .chip,
+td .check {
+  white-space: nowrap;
+}
+td select {
+  min-width: 135px;
+  font-size: 14px;
+}
+.actions {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.actions button {
+  padding: 7px;
+}
+.error,
+.cancelled {
+  color: var(--danger);
+}
+.coming {
+  color: var(--success);
+}
+.drawer {
+  margin: 0 0 0 auto;
+  min-height: 100dvh;
+  border-radius: 0;
+  width: min(460px, 100%);
+}
+.staffRow {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 620px) {
+  .records {
+    padding: 15px;
+  }
+  .records h2 {
+    font-size: 18px;
+  }
+  .adminTop .row {
+    font-size: 13px;
+    gap: 14px;
+  }
+  .admin .btn {
+    font-size: 14px;
+    padding-inline: 16px;
+  }
+  .adminHeading h1 {
+    font-size: 28px;
+  }
+  .admin .underline {
+    font-size: 13px;
+  }
+}

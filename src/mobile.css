@@ -1,0 +1,345 @@
+@media (max-width: 970px) {
+  .bar {
+    grid-template-columns: 1fr auto auto;
+    gap: 16px;
+    height: 84px;
+  }
+  .bar nav,
+  .topics {
+    display: none;
+  }
+  .menu {
+    display: flex;
+  }
+  .home:not(.fixed) .menu {
+    border-color: #ffffff94;
+  }
+  .mobileNav {
+    display: block;
+    padding: 20px var(--edge);
+    background: var(--paper);
+    box-shadow: 0 25px 40px oklch(0.31 0.115 29 / 0.19);
+  }
+  .mobileNav nav {
+    display: grid;
+    gap: 10px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .story {
+    gap: 48px;
+  }
+  .empty > div {
+    padding: 30px;
+  }
+  .values span {
+    gap: 10px;
+  }
+  .detail {
+    grid-template-columns: 1fr;
+  }
+  .footGrid {
+    grid-template-columns: 1.3fr 1fr 1.2fr;
+  }
+}
+@media (max-width: 740px) {
+  :root {
+    --edge: 22px;
+  }
+  .bar,
+  .fixed .bar {
+    height: 74px;
+    gap: 10px;
+  }
+  .bar .brandIcon {
+    width: 46px;
+  }
+
+  .bar .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .bar .btn svg {
+    width: 16px;
+  }
+  .menu,
+  .slides .circle {
+    width: 40px;
+  }
+  .hero {
+    min-height: 620px;
+    padding-inline: 14px;
+  }
+  .photos:after {
+    background: linear-gradient(#130d06a6, #27190570 25%, #170f058a 59%, #160f05c9);
+  }
+  .signature .mark {
+    width: min(69vw, 34svh);
+  }
+  .invitation h1 {
+    font-size: clamp(32px, 9.4vw, 48px);
+  }
+  .invitation p {
+    font-size: clamp(15px, 4.05vw, 18px);
+    margin-block: 18px 28px;
+  }
+  .enter {
+    min-height: 49px;
+    font-size: 16px;
+  }
+  .heroBase {
+    bottom: 28px;
+  }
+  .heroBase .location {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .counter {
+    font-size: 12px;
+    gap: 6px;
+    margin-left: 3px;
+  }
+  .counter span {
+    width: 38px;
+  }
+  .slides {
+    gap: 7px;
+  }
+  .story,
+  .detail,
+  .empty,
+  .contact,
+  .gallery,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .story {
+    gap: 35px;
+  }
+  .video {
+    max-width: 340px;
+  }
+  .video {
+    width: 100%;
+  }
+  .values {
+    margin: 52px 0 40px;
+    padding-block: 20px;
+    gap: 6px;
+  }
+  .values span {
+    flex-direction: column;
+    gap: 7px;
+    font-size: clamp(17px, 4.45vw, 23px);
+  }
+  .values svg {
+    width: 21px;
+  }
+  .gallery {
+    gap: 32px;
+  }
+  .gallery img {
+    aspect-ratio: 1.5;
+  }
+  .gallery strong {
+    padding-top: 10px;
+  }
+  .story::before,
+  main.wrap.page::before,
+  #workshops::before {
+    width: 76%;
+    right: auto;
+    left: 0;
+  }
+  .door {
+    font-size: 13px;
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .stage:has(.bubble) .tourTools {
+    visibility: hidden;
+  }
+  .bubble,
+  .bubble[data-side='right'] {
+    top: 146px;
+    transform: none;
+    width: min(74vw, 300px);
+    max-height: min(36svh, calc(100svh - 305px));
+    padding: 14px 16px;
+    border-radius: 23px;
+  }
+  .bubble h3 {
+    font-size: 22px;
+  }
+  .bubble .circle {
+    width: 34px;
+  }
+  .bubble p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .bubble .startShow {
+    margin-top: 12px;
+    min-height: 39px;
+    padding: 7px 15px;
+    font-size: 14px;
+    gap: 9px;
+  }
+  .stageHead {
+    top: 90px;
+  }
+  .stageHead h2 {
+    font-size: 26px;
+  }
+  .stageHead .glass {
+    padding: 8px 10px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .roomNav .row {
+    gap: 6px;
+  }
+  .roomNav .glass,
+  .roomNav span {
+    font-size: 13px;
+  }
+  .roomNav .glass {
+    padding: 8px 11px;
+  }
+  .sceneCopy,
+  .roomNav {
+    bottom: 32px;
+  }
+  .sceneCopy p {
+    font-size: 15px;
+  }
+  .empty {
+    gap: 0;
+  }
+  .empty > div {
+    padding: 27px 20px;
+  }
+  .empty img {
+    height: 210px;
+    width: 100%;
+    grid-row: 1;
+  }
+  .empty .btn {
+    gap: 10px;
+    padding: 12px 17px;
+    font-size: 14px;
+  }
+  .page {
+    padding-block: 125px 80px;
+  }
+  .page > h1,
+  .title {
+    margin-bottom: 26px;
+  }
+  .title h2 {
+    font-size: 38px;
+  }
+  .title a {
+    font-size: 14px;
+  }
+  .footGrid {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 24px;
+    font-size: 14px;
+  }
+  .footGrid > a {
+    grid-column: 1/-1;
+  }
+  .footGrid img {
+    width: 190px;
+  }
+  footer nav {
+    font-size: 14px;
+  }
+  footer .split {
+    gap: 24px;
+    flex-direction: column-reverse;
+  }
+  .map span {
+    font-size: 14px;
+  }
+  .dialogInner h2 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 390px) {
+  .counter {
+    display: none;
+  }
+  .footGrid {
+    grid-template-columns: 1fr;
+  }
+  .bar .btn {
+    font-size: 12px;
+  }
+  .brand {
+    gap: 1px;
+  }
+  .stageHead h2 {
+    font-size: 22px;
+  }
+}
+@media (max-height: 620px) and (min-width: 741px) {
+  .stageHead {
+    top: 80px;
+  }
+  .sceneCopy {
+    bottom: 18px;
+  }
+  .sceneCopy h3 {
+    font-size: 34px;
+  }
+  .sceneCopy p {
+    margin: 3px 0;
+  }
+  .hero {
+    min-height: 590px;
+  }
+  .bar {
+    height: 74px;
+  }
+  .roomNav {
+    bottom: 3vh;
+  }
+  .roomNav span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .track {
+    height: 100svh;
+  }
+  .guideCopy > div {
+    animation: fadeIn 0.6s ease !important;
+  }
+  /* Drawing the mark in place is feedback, not movement across the screen. */
+  .outcome :is(.ring, .stroke) {
+    animation: write 0.45s ease-in-out backwards !important;
+  }
+  .outcome .stroke {
+    animation-delay: 0.5s !important;
+  }
+  .outcome .second {
+    animation-delay: 0.8s !important;
+  }
+  .outcome .disc {
+    animation: fadeIn 0.35s 0.3s backwards !important;
+  }
+}

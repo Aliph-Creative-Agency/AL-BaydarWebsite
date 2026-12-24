@@ -1,0 +1,541 @@
+.tourTools,
+.houseBar,
+.modelTools,
+.modelTools button,
+.roomCard a {
+  display: flex;
+  align-items: center;
+}
+.tourTools {
+  position: absolute;
+  top: clamp(172px, calc(120px + 5vw), 204px);
+  inset-inline: var(--edge);
+  justify-content: space-between;
+  pointer-events: none;
+}
+.modelTools {
+  border-radius: 32px;
+  background: oklch(0.31 0.115 29 / 0.86);
+  color: #fff9ee;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff66;
+  padding: 4px;
+  pointer-events: auto;
+  gap: 1px;
+}
+.modelTools button {
+  border-radius: 30px;
+  padding: 6px 13px;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.65;
+  min-height: 36px;
+  justify-content: center;
+}
+.modelTools button:hover {
+  background: #ffffff30;
+}
+
+.tourTools .modelButton {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffffff26, transparent 68%), oklch(0.24 0.012 55 / 0.62);
+  color: #fffaf0;
+  backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid #ffffff87;
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    0 5px 18px #150e0924;
+  padding: 12px 15px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  transform: translateY(var(--pull, 0));
+}
+.modelButton:active {
+  transition: none;
+}
+.modelButton:hover {
+  background-color: oklch(0.31 0.115 29 / 0.9);
+}
+.modelButton small {
+  display: block;
+  font-size: 11px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.miniPlan {
+  width: 58px;
+  fill: #ffffff1a;
+  stroke: #fff9e8;
+  stroke-width: 1.6;
+  transition: transform 0.38s var(--ease);
+}
+.miniPlan rect {
+  transition: fill 0.3s;
+}
+.miniPlan .here {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+.miniPlan circle {
+  fill: var(--ink);
+  stroke: none;
+}
+.modelButton:hover .miniPlan {
+  transform: perspective(90px) rotateX(33deg) rotateZ(-12deg) scale(1.1);
+}
+.glass.pace {
+  display: inline-flex;
+  height: calc(1.6em + 22px);
+  cursor: pointer;
+}
+.glass.pace select {
+  width: auto;
+  /* Fill the pill for a full-height tap target without making it taller. */
+  margin: -10px 0;
+  padding: 10px 4px;
+  line-height: 1.6;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  direction: ltr;
+  cursor: pointer;
+}
+.pace option {
+  color: var(--ink);
+  background: var(--card);
+}
+.startShow {
+  margin-top: 20px;
+}
+.showControls .glass {
+  padding: 10px;
+}
+.showControls strong {
+  color: white;
+  text-shadow: 0 2px 6px #000;
+}
+dialog.house {
+  --text: var(--ink);
+  --panel: var(--card);
+  --sub: var(--muted);
+  --edgeColor: var(--line);
+  color: var(--text);
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(ellipse at 36% 41%, var(--paper), oklch(0.89 0.04 82));
+  opacity: 0;
+  --approach: 1;
+}
+dialog.house::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.house[data-motion='loading'] {
+  background: transparent;
+  opacity: 1;
+}
+.house[data-motion='loading'] .modelMessage {
+  top: 42%;
+  border-radius: 40px;
+  padding: 10px 22px;
+}
+.house[data-motion='loading'] .model {
+  visibility: hidden;
+}
+.house:not([data-motion='ready']) .houseBody,
+.house[aria-busy] .houseBody {
+  pointer-events: none;
+}
+.house[data-motion='loading'] .modelWrap::before {
+  opacity: 0;
+}
+.house :is(.pin, .modelTools, .modelWrap small, .houseBar, .roomCard) {
+  opacity: clamp(0, 1 - var(--approach) * 3, 1);
+}
+.house .roomCard {
+  transform: translateX(calc(68px * var(--approach)));
+}
+.house:not([data-motion='loading']) .modelWrap {
+  transform: translateX(calc(15vw * var(--approach)));
+}
+.house .modelTools[hidden] {
+  display: none;
+}
+.house:not([data-motion='ready']) .model {
+  /* Feather all four sides while the model is larger than its frame. */
+  --feather: calc(min(1, var(--approach) * 2.5) * 30%);
+  mask-image:
+    linear-gradient(to right, transparent, black var(--feather), black calc(100% - var(--feather)), transparent),
+    linear-gradient(transparent, black var(--feather), black calc(100% - var(--feather)), transparent);
+  mask-composite: intersect;
+}
+.stage[data-map] :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+  opacity: 0;
+}
+.stage .psv-markers {
+  transition: opacity 0.32s ease;
+}
+.stage[data-map] .psv-markers {
+  opacity: 0;
+}
+.stage :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+  transition: opacity 0.32s ease;
+}
+.stage:has(.house[data-motion='leaving']) :is(.stageHead, .roomNav, .sceneCopy, .tourTools) {
+  opacity: 1;
+  transition-delay: 0.85s;
+}
+.houseBody {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: clamp(285px, 25vw, 410px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(460px, 1fr);
+  gap: 12px 3vw;
+  padding: 0 4vw 4vh;
+  height: 100%;
+}
+.houseBar {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edgeColor);
+  padding: clamp(12px, 2.6vh, 36px) 0;
+  position: relative;
+}
+.houseBar h2 {
+  font-size: clamp(30px, 3.3vw, 56px);
+}
+
+.houseBar .circle {
+  border-color: var(--edgeColor);
+}
+.modelWrap {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+}
+.model {
+  position: absolute;
+  inset: 0 0 55px;
+  overflow: hidden;
+  touch-action: none;
+  direction: ltr;
+  isolation: isolate;
+}
+.model canvas {
+  cursor: grab;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(4px 22px 14px #37251042);
+}
+.model canvas:active {
+  cursor: grabbing !important;
+}
+.pin {
+  position: absolute;
+  white-space: nowrap;
+  padding: 4px 13px;
+  font-weight: 650;
+  border-radius: 30px;
+  background: oklch(0.31 0.115 29 / 0.95);
+  color: #fffaf0;
+  box-shadow: 0 4px 12px #1c100b42;
+  transform: translate(-50%, -105%);
+  font-size: clamp(12px, 1vw, 17px);
+  direction: rtl;
+}
+.pin:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  background: currentColor;
+  width: 2px;
+  height: 15px;
+}
+.pin[aria-pressed='true'],
+.pin:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.pin[aria-pressed='true']:after {
+  background: var(--gold);
+}
+.modelMessage {
+  color: var(--text);
+  position: absolute;
+  top: 8%;
+  background: var(--panel);
+  padding: 8px;
+}
+.modelTools {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+}
+.modelTools button {
+  padding: 8px 12px;
+}
+.modelWrap small {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  font-weight: 550;
+}
+.roomCard {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  padding: clamp(20px, 2.2vw, 38px);
+  background: var(--panel);
+  border-radius: 18px;
+  display: grid;
+  gap: 22px;
+  transition: background 0.5s;
+  box-shadow: 0 20px 40px #2e211014;
+}
+.roomCard select {
+  color: inherit;
+  background: var(--panel);
+  border-color: var(--edgeColor);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 17px;
+}
+.roomText {
+  animation: intro 0.35s var(--ease);
+}
+.roomCard h3 {
+  font-size: clamp(25px, 2.3vw, 42px);
+  margin-bottom: 12px;
+}
+.roomCard strong {
+  font-size: 15px;
+}
+.roomCard p {
+  color: var(--sub);
+  font-size: 15px;
+  margin-top: 8px;
+  line-height: 1.9;
+}
+.roomCard a {
+  border-top: 1px solid var(--edgeColor);
+  padding-top: 15px;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.roomCard a:hover {
+  text-decoration: underline;
+  color: inherit;
+}
+.roomCard .btn {
+  gap: 9px;
+}
+@media (max-width: 970px) {
+  .tourTools {
+    top: 164px;
+  }
+  .modelWrap small {
+    bottom: 53px;
+    text-align: center;
+    left: 0;
+  }
+  .modelTools {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .model {
+    bottom: 80px;
+  }
+}
+@media (max-width: 760px) {
+  .tourTools {
+    top: 142px;
+    gap: 6px;
+  }
+  .tourTools .modelButton {
+    padding: 9px 12px;
+    font-size: 13px;
+    gap: 7px;
+  }
+
+  .house:not([data-motion='loading']) .modelWrap {
+    transform: translateY(calc(13svh * var(--approach)));
+  }
+  .miniPlan {
+    width: 44px;
+  }
+  .modelButton small {
+    font-size: 10px;
+  }
+  .houseBody {
+    padding: 0 12px 12px;
+    display: flex;
+    height: auto;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .houseBar {
+    padding: 12px 0;
+  }
+  .houseBar h2 {
+    font-size: 24px;
+  }
+
+  .houseBar .circle {
+    width: 39px;
+  }
+  .modelWrap {
+    width: 100%;
+    min-height: 325px;
+    flex: 1;
+    height: calc(100dvh - 385px);
+    flex-basis: calc(100dvh - 385px);
+  }
+  .model {
+    bottom: 62px;
+  }
+  .pin {
+    font-size: 11px;
+    padding: 4px 8px;
+    transform: translate(-50%, -80%);
+  }
+  .pin:after {
+    height: 9px;
+  }
+  .modelWrap small {
+    font-size: 11px;
+    bottom: 2px;
+  }
+  .modelTools {
+    bottom: 25px;
+  }
+  .modelTools button {
+    padding: 5px 10px;
+    min-height: 30px;
+  }
+  .roomCard {
+    width: 100%;
+    padding: 16px;
+    gap: 11px;
+  }
+  .roomCard select {
+    padding-block: 5px;
+    font-size: 16px;
+  }
+  .roomCard h3 {
+    font-size: 21px;
+    display: inline;
+    margin-left: 8px;
+  }
+  .roomCard p,
+  .roomCard strong {
+    font-size: 13px;
+    margin: 3px 0;
+  }
+  .roomCard a {
+    font-size: 13px;
+    padding-top: 10px;
+  }
+  .roomCard .btn {
+    padding: 9px 15px;
+    min-height: 42px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 620px) {
+  .tourTools {
+    top: 130px;
+  }
+  .sceneCopy h3 {
+    font-size: 28px;
+  }
+  .sceneCopy p {
+    font-size: 14px;
+  }
+  .roomCard {
+    gap: 9px;
+    padding: 15px;
+  }
+  .houseBody {
+    height: auto;
+  }
+}
+.houseBar {
+  min-height: 94px;
+}
+.tourTools {
+  align-items: flex-start;
+}
+.guideCopy p {
+  margin: 6px auto 16px;
+  color: white;
+  text-shadow: 0 1px 3px #000;
+}
+.guideCopy > div {
+  animation: fadeIn 0.6s ease;
+}
+.guideRow {
+  margin-bottom: 15px;
+}
+.roomNav .guideRow span {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .houseBar {
+    min-height: 82px;
+    padding-block: 6px;
+  }
+  .roomNav .guideRow {
+    gap: 10px;
+  }
+  .roomNav .guideRow span {
+    font-size: 11px;
+    max-width: 55%;
+    line-height: 1.55;
+    gap: 5px;
+  }
+  .guideRow svg {
+    width: 15px;
+  }
+  .glass.pace {
+    height: calc(1.6em + 18px);
+  }
+  .glass.pace select {
+    font-size: 13px;
+    margin-block: -8px;
+    padding-block: 8px;
+  }
+}
+@media (max-height: 620px) {
+  .tourTools {
+    top: 132px;
+  }
+
+  .houseBar {
+    min-height: 80px;
+  }
+
+  .roomNav .guideRow span {
+    display: none;
+  }
+}
