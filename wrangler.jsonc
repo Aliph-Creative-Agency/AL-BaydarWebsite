@@ -17,5 +17,14 @@
     "run_worker_first": ["/*", "!/assets/*", "!/media/*"]
   },
   "durable_objects": { "bindings": [{ "name": "API", "class_name": "Api" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Api"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Api"] }],
+  // Branch previews are public, so they never reach the live database. Pages and
+  // the tour work there, while workshops, booking and staff sign-in report an error.
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "https://preview.invalid",
+      "SUPABASE_SERVICE_ROLE_KEY": "not-a-key"
+    },
+    "durable_objects": { "bindings": [{ "name": "API", "class_name": "Api" }] }
+  }
 }

@@ -25,7 +25,7 @@ With the local server running and Chrome installed, run `node scripts/tour-check
 The live site runs on Cloudflare Workers. `server/worker.ts` serves the pages and passes `/api` to one Durable Object, which runs the same Express API as `npm run dev`. That single object keeps the ordered write queue, and stores staff sessions and rate limits so they survive restarts and deployments. Settings are in `wrangler.jsonc`.
 
 - Build command: `npm run build`. Deploy command: `npx wrangler deploy`. Cloudflare runs both when the production branch is pushed.
-- `SUPABASE_SERVICE_ROLE_KEY` must be set as a secret on the Worker. `SUPABASE_URL` is in `wrangler.jsonc`.
+- `SUPABASE_SERVICE_ROLE_KEY` must be set as a secret on the Worker. `SUPABASE_URL` is in `wrangler.jsonc`. Branch previews are deliberately not connected to any database.
 - `npm run test:cloudflare` and `npm run journeys -- --cloudflare` run the built Worker in Cloudflare's local runtime with a disposable database. Run `npm run build` first.
 
 ## Service settings
