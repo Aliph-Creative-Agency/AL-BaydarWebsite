@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { ArrowUpLeft, ArrowRight, CalendarDays, Clock, Users, UserRound } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa6'
 import { Dialog, external, group } from './common'
-import { useWorkshops, api } from './api'
+import { useWorkshops, api, type ApiError } from './api'
+import { t, english } from './lang'
 import { date, hour, type Workshop } from './model'
 
 function Availability({ w }: { w: Workshop }) {
@@ -11,11 +12,11 @@ function Availability({ w }: { w: Workshop }) {
     <span className="inline">
       <Users size={18} />
       {w.completed
-        ? 'ورشة منتهية'
+        ? t('ورشة منتهية')
         : w.remaining
-          ? 'المتبقي ' + w.remaining
-          : 'اكتمل العدد · المتبقي 0'}{' '}
-      · السعة {w.capacity}
+          ? t('المتبقي ') + w.remaining
+          : t('اكتمل العدد · المتبقي 0')}{' '}
+      {t('· السعة')} {w.capacity}
     </span>
   )
 }
@@ -26,11 +27,11 @@ function Load({ error, retry }: { error?: string; retry: () => void }) {
         <>
           <p>{error}</p>
           <button className="btn" onClick={retry}>
-            حاول مجددًا
+            {t('حاول مجددًا')}
           </button>
         </>
       ) : (
-        'جارٍ تحميل الورش…'
+        t('جارٍ تحميل الورش…')
       )}
     </div>
   )
@@ -41,14 +42,18 @@ export function WorkshopList({ rows, error, retry }: ReturnType<typeof useWorksh
     return (
       <div className="empty">
         <div>
-          <h3>ما في ورش قادمة حالياً</h3>
-          <p>انضم لمجموعة البيدر لتعرف عن الورش الجديدة أول بأول.</p>
+          <h3>{t('ما في ورش قادمة حالياً')}</h3>
+          <p>{t('انضم لمجموعة البيدر لتعرف عن الورش الجديدة أول بأول.')}</p>
           <a className="btn" href={group} {...external}>
             <FaWhatsapp />
-            انضم لمجموعة الواتساب <ArrowUpLeft size={18} />
+            {t('انضم لمجموعة الواتساب')} <ArrowUpLeft size={18} />
           </a>
         </div>
-        <img loading="lazy" src="/media/about-community720.webp" alt="ورشة تنسيق الزهور في البيدر" />
+        <img
+          loading="lazy"
+          src="/media/about-community720.webp"
+          alt={t('ورشة تنسيق الزهور في البيدر')}
+        />
       </div>
     )
   return (
@@ -63,8 +68,8 @@ export function WorkshopList({ rows, error, retry }: ReturnType<typeof useWorksh
             <CalendarDays size={17} />
             {date(w.day)} · {hour(w.time)}
           </div>
-          <h3>{w.title}</h3>
-          <p>{w.excerpt}</p>
+          <h3 dir="auto">{w.title}</h3>
+          <p dir="auto">{w.excerpt}</p>
           <div className="split">
             <Availability w={w} />
             <ArrowUpLeft />
@@ -81,16 +86,17 @@ export function Listing() {
   const current = categories.includes(filter) ? filter : ''
   return (
     <main className="wrap page">
-      <h1>ورش العمل</h1>
+      <h1>{t('ورش العمل')}</h1>
       {categories.length > 1 && (
         <div className="row filters">
           {['', ...categories].map((c) => (
             <button key={c} className="chip" aria-pressed={current === c} onClick={() => set(c)}>
-              {c || 'الكل'}
+              {c || t('الكل')}
             </button>
           ))}
         </div>
       )}
+      <h2 className="unseen">{t('الورش القادمة')}</h2>
       <WorkshopList {...state} rows={state.rows?.filter((w) => !current || current === w.category)} />
     </main>
   )
@@ -99,7 +105,7 @@ export function PersonFields({ value }: { value?: { name: string; phone: string;
   return (
     <>
       <label>
-        الاسم الكامل
+        {t('الاسم الكامل')}
         <input
           name="name"
           autoComplete="name"
@@ -110,7 +116,7 @@ export function PersonFields({ value }: { value?: { name: string; phone: string;
         />
       </label>
       <label>
-        رقم الهاتف
+        {t('رقم الهاتف')}
         <input
           type="tel"
           name="phone"
@@ -123,7 +129,7 @@ export function PersonFields({ value }: { value?: { name: string; phone: string;
         />
       </label>
       <label>
-        البريد الإلكتروني
+        {t('البريد الإلكتروني')}
         <input
           type="email"
           name="email"
@@ -155,7 +161,7 @@ function Outcome({ ok }: { ok: boolean }) {
   )
 }
 function Book({ w, refresh }: { w: Workshop; refresh: () => void }) {
-  const [result, set] = useState<{ ok: boolean; text: string; invalid?: boolean }>(),
+  const [result, set] = useState<{ ok: boolean; text: string; invalid?: boolean; changed?: boolean }>(),
     [busy, pending] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -163,9 +169,13 @@ function Book({ w, refresh }: { w: Workshop; refresh: () => void }) {
     const form = e.currentTarget
     if (!form.checkValidity()) {
       const fields = [...form.querySelectorAll<HTMLInputElement>('input:invalid')].map((input) =>
-        input.labels?.[0]?.textContent?.trim(),
+        input.name === 'agreed' ? t('الموافقة على الشروط') : input.labels?.[0]?.textContent?.trim(),
       )
-      set({ ok: false, invalid: true, text: 'تأكّد من تعبئة هذه الخانات بشكل صحيح: ' + fields.join('، ') + '.' })
+      set({
+        ok: false,
+        invalid: true,
+        text: t('تأكّد من تعبئة هذه الخانات بشكل صحيح: ') + fields.join(english ? ', ' : t('، ')) + '.',
+      })
       return
     }
     const data = new FormData(form)
@@ -175,17 +185,19 @@ function Book({ w, refresh }: { w: Workshop; refresh: () => void }) {
         ...Object.fromEntries(data),
         workshop_id: w.id,
         subscribed: data.has('subscribed'),
+        agreed: data.has('agreed'),
       })
       form.reset()
-      set({ ok: true, text: 'وصلنا حجزك، وفريق البيدر رح يتواصل معك قريباً.' })
+      set({ ok: true, text: t('وصلنا حجزك، وفريق البيدر رح يتواصل معك قريباً.') })
     } catch (err) {
-      set({ ok: false, text: (err as Error).message })
+      // 409: the workshop filled up, ended, or already holds this booking.
+      set({ ok: false, text: (err as Error).message, changed: (err as ApiError).status === 409 })
     } finally {
       pending(false)
     }
   }
   function close() {
-    const update = result?.ok || result?.text.includes('اكتمل') || result?.text.includes('انتهت')
+    const update = result?.ok || result?.changed
     const invalid = result?.invalid
     set(undefined)
     if (update) refresh()
@@ -194,31 +206,53 @@ function Book({ w, refresh }: { w: Workshop; refresh: () => void }) {
   }
   return (
     <form ref={formRef} className="paper form" onSubmit={submit} noValidate>
-      <h2>{w.completed ? 'ورشة منتهية' : w.remaining ? 'احجز مقعدك' : 'اكتمل العدد'}</h2>
+      <h2>{w.completed ? t('ورشة منتهية') : w.remaining ? t('احجز مقعدك') : t('اكتمل العدد')}</h2>
       <Availability w={w} />
       {!w.completed && w.remaining > 0 ? (
         <>
           <PersonFields />
           <label className="check">
-            <input type="checkbox" name="subscribed" />
-            أرغب بتلقّي أخبار البيدر والورش الجديدة عبر الهاتف أو البريد الإلكتروني
+            <input type="checkbox" name="agreed" required />
+            <span>
+              {t('قرأت')}{' '}
+              <Link to="/terms" target="_blank">
+                {t('شروط الاستخدام')}
+              </Link>{' '}
+              {t('و')}
+              <Link to="/privacy" target="_blank">
+                {t('سياسة الخصوصية')}
+              </Link>{' '}
+              {t('وأوافق عليها، وإذا كان عمري أقل من 18 عاماً فمعي موافقة أحد الوالدين أو الوصي')}
+            </span>
           </label>
+          <label className="check">
+            <input type="checkbox" name="subscribed" />
+            {t(
+              'أرغب بتلقّي أخبار البيدر والورش الجديدة عبر الهاتف أو البريد الإلكتروني (اختياري، ويمكن إلغاؤه في أي وقت)',
+            )}
+          </label>
+          <p className="notice">
+            {t(
+              'يجمع البيدر هذه المعلومات لإدارة حجزك والتواصل معك. لست ملزماً قانوناً بتقديمها، لكن لا يمكن الحجز من دونها. يطّلع عليها فريق البيدر ومزوّدو خدمات الموقع، ويمكنك طلب الاطلاع عليها أو تصحيحها أو حذفها عبر',
+            )}{' '}
+            <a href="mailto:info@baydr.org">info@baydr.org</a>.
+          </p>
           <button className="btn gold" disabled={busy}>
-            {busy ? 'جارٍ الحجز…' : 'تأكيد الحجز'}
+            {busy ? t('جارٍ الحجز…') : t('تأكيد الحجز')}
             <ArrowUpLeft />
           </button>
         </>
       ) : (
         <Link className="underline" to="/workshops">
-          تصفّح الورش القادمة
+          {t('تصفّح الورش القادمة')}
         </Link>
       )}
       {result && (
-        <Dialog title={result.ok ? 'تم الحجز' : 'تعذّر الحجز'} close={close}>
+        <Dialog title={result.ok ? t('تم الحجز') : t('تعذّر الحجز')} close={close}>
           <Outcome ok={result.ok} />
           <p>{result.text}</p>
           <button type="button" className="btn" onClick={close}>
-            حسناً
+            {t('حسناً')}
           </button>
         </Dialog>
       )}
@@ -232,16 +266,16 @@ export function Detail({ slug }: { slug: string }) {
     <main className="page wrap">
       <Link className="inline underline" to="/workshops">
         <ArrowRight size={18} />
-        كل الورش
+        {t('كل الورش')}
       </Link>
       {!rows ? (
         <Load error={error} retry={retry} />
       ) : !w ? (
-        <h1>الورشة غير موجودة</h1>
+        <h1>{t('الورشة غير موجودة')}</h1>
       ) : (
         <div className="detail">
           <article>
-            <h1>{w.title}</h1>
+            <h1 dir="auto">{w.title}</h1>
             <div className="row facts">
               <span>
                 <CalendarDays />
@@ -249,15 +283,15 @@ export function Detail({ slug }: { slug: string }) {
               </span>
               <span>
                 <Clock />
-                {hour(w.time)} إلى {hour(w.duration)}
+                {hour(w.time)} {t('إلى')} {hour(w.duration)}
               </span>
               <span>
                 <UserRound />
-                مقدّم العرض · {w.host}
+                {t('مقدّم العرض ·')} {w.host}
               </span>
             </div>
             <img src={w.image} alt={w.category} />
-            <p>{w.description}</p>
+            <p dir="auto">{w.description}</p>
           </article>
           <Book key={w.id} w={w} refresh={retry} />
         </div>

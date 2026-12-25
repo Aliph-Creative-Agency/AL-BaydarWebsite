@@ -63,6 +63,11 @@ export function createApi(db: Store, state: State = memoryState()) {
     await ops.enqueue(() => ops.book(req.body))
     res.status(201).json({ ok: true })
   })
+  // The answer never reveals whether an address is known.
+  router.post('/unsubscribe', throttle('unsubscribe', 15), async (req, res) => {
+    await ops.enqueue(() => ops.unsubscribe(req.body))
+    res.json({ ok: true })
+  })
   router.post('/register', throttle('register', 6), async (req, res) => {
     const { first_name, last_name, username, password } = registration.parse(req.body)
     await db.rpc('register_worker', {
@@ -161,6 +166,13 @@ export function createApi(db: Store, state: State = memoryState()) {
     }
     if (/fully booked|capacity/i.test(err.message)) {
       res.status(409).json({ error: 'اكتمل عدد المقاعد في هذه الورشة.' })
+      return
+    }
+    // Postgres and the Supabase API each report an unknown column in their own way.
+    if (['42703', 'PGRST204'].includes(err.code) && /_en\b/.test(err.message)) {
+      res
+        .status(409)
+        .json({ error: 'النص الإنجليزي يحتاج إلى تحديث قاعدة البيانات أولاً. احفظ الورشة من دونه.' })
       return
     }
     if (err.code === '23505' || /USERNAME_TAKEN/i.test(err.message)) {

@@ -8,13 +8,28 @@ await copyFile('originals/logo.png', out + 'baydar-square.png')
 for (const name of [
   'albaydar-spaces-backdrop.webp',
   'albaydar-wordmark-clean.png',
-  'albaydar-multilingual-wordmark.png',
   'albaydar-about-poster.jpg',
   'workshop-coffee.jpg',
   'workshop-calligraphy.jpg',
   'workshop-photography.jpg',
 ])
   await copyFile(dir + name, out + name)
+// The footer logo is white with real transparency. Blending a white background away
+// left a dark box around it on iPhones.
+{
+  const { data, info } = await sharp(dir + 'albaydar-bilingual-wordmark.png')
+    .flatten({ background: '#fff' })
+    .trim()
+    .greyscale()
+    .negate()
+    .normalise()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  await sharp({ create: { width: info.width, height: info.height, channels: 3, background: '#fff' } })
+    .joinChannel(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
+    .webp({ lossless: true })
+    .toFile(out + 'albaydar-footer.webp')
+}
 for (const name of ['about-community', 'about-guidance', 'about-craft', 'H-01-Locaiton']) {
   for (const width of [720, 1600])
     await sharp(dir + name + '.jpg')

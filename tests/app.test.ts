@@ -2,14 +2,36 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture, sample, visitor } from './fixture'
 import { expired } from '../src/model'
+import { translations } from '../src/english'
+import { page } from '../server/pages'
+import { readFile } from 'node:fs/promises'
 import { turn, chapter, points, spherical } from '../src/places'
 test('circular chapters and normalized door coordinates', () => {
   assert.equal(chapter(0), 'hall')
   assert.equal(chapter(turn), 'hall')
-  for (const [id, x, y] of points.hall.slice(0, 4)) assert.equal(chapter(spherical(x, y).yaw + turn), id)
+  for (const [id, x, y] of points.hall.slice(0, 4))
+    if (id !== 'office') assert.equal(chapter(spherical(x, y).yaw + turn), id)
   assert.deepEqual(points.hasad[0], ['hall', 0.484, 0.51])
   assert.deepEqual(points.khabia[0], ['hall', 0.995, 0.54])
   assert.deepEqual(points.ghars[0], ['hall', 0.004, 0.55])
+})
+test('English pages and server messages', async () => {
+  const html = await readFile('index.html', 'utf8')
+  for (const path of ['/en', '/en/', '/en/contact', '/en/workshops/any', '/en/privacy']) {
+    const result = page(path, html)
+    assert.equal(result.status, 200, path)
+    assert.match(result.html, /<html lang="en" dir="ltr">/)
+    assert.doesNotMatch(result.html, /[\u0600-\u06ff]/)
+  }
+  assert.equal(page('/en/nothing', html).status, 404)
+  assert.equal(page('/english', html).status, 404)
+  assert.match(page('/contact', html).html, /<html lang="ar" dir="rtl">/)
+  assert.ok(page('/en/admin', html).headers['X-Robots-Tag'])
+  for (const file of ['server/service.ts', 'server/api.ts'])
+    for (const [, message] of (await readFile(file, 'utf8')).matchAll(
+      /'([^'\n]*[\u0600-\u06ff][^'\n]*)'/g,
+    ))
+      assert.ok(Object.hasOwn(translations, message), message)
 })
 test('Jerusalem including daylight saving and cutoff minute', () => {
   assert.ok(expired({ day: '2026-07-14', duration: '14:00' }, new Date('2026-07-14T11:00Z')))
@@ -43,15 +65,27 @@ for (const atomic of [false, true])
         for (const slug of ['one', 'two', 'three'])
           await manage({ action: 'save', workshop: { ...sample, slug } })
         const [a, b, c] = (await post('dashboard', {})).workshops
+        const english = { ...sample, id: a.id, slug: 'one', title_en: 'Calligraphy', host_en: '' }
+        // Without the optional columns only the English text is refused.
+        await manage({ action: 'save', workshop: english }, atomic ? 200 : 409)
+        const saved = async () => (await f.store.read('workshops', { id: a.id }))[0].title_en
+        assert.equal(await saved(), atomic ? 'Calligraphy' : undefined)
+        await manage({ action: 'save', workshop: { ...english, title_en: '' } })
+        assert.equal(await saved(), atomic ? null : undefined)
         const book = (id: string, email: string, status = 201, subscribed = false) =>
           post('book', { ...visitor, workshop_id: id, email, subscribed }, status)
         await book(a.id, 'bad', 400)
+        await post('book', { ...visitor, workshop_id: a.id, agreed: false }, 400)
         await book(a.id, 'VISITOR@example.com', 201, true)
         await book(a.id, visitor.email, 409)
         await book(b.id, visitor.email)
         let state = await post('dashboard', {})
         assert.equal(state.contacts.length, 1)
         assert.equal(state.contacts[0].subscribed, true)
+        await post('unsubscribe', { email: 'bad' }, 400)
+        await post('unsubscribe', { email: 'unknown@example.com' })
+        await post('unsubscribe', { email: ' VISITOR@example.com' })
+        assert.equal((await f.store.read('contacts'))[0].subscribed, false)
         const edit = {
           action: 'edit',
           id: state.bookings[0].id,

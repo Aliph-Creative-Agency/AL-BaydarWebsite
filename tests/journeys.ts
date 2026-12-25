@@ -6,7 +6,7 @@ import { fixture, visitor, sample } from './fixture'
 import { worker as cloudflare } from './worker'
 import Excel from 'exceljs'
 mkdirSync('.qa', { recursive: true })
-const f = await fixture()
+const f = await fixture(false, true)
 // With --cloudflare, the same visits run against the Worker in its local runtime.
 const edge = process.argv.includes('--cloudflare') ? await cloudflare(f, 8798) : null
 await edge?.start()
@@ -74,23 +74,36 @@ try {
   await button(worker, 'إضافة ورشة').click()
   const { image_key, ...fields } = sample
   await fill(worker, fields)
+  await worker.locator('.englishText summary').click()
+  await fill(worker, { title_en: 'The art of calligraphy', description_en: 'Try writing with a reed pen.' })
+  await worker.locator('.englishText').screenshot({ path: '.qa/english-form.png' })
   await worker.locator('select[name=image_key]').selectOption(image_key)
   await button(worker, 'حفظ التغييرات').click()
   await worker.getByText(sample.title).first().waitFor()
   console.log(
     'Approved worker, restricted staff controls, session renewal, password change, workshop creation passed',
   )
+  await guest.goto(site + '/en/workshops')
+  await guest.getByRole('heading', { name: 'The art of calligraphy' }).waitFor()
+  // An empty English box falls back to the original.
+  await guest.getByText(sample.excerpt).waitFor()
+  await guest.locator('.card').click()
+  await guest.getByText('Try writing with a reed pen.').waitFor()
+  await guest.screenshot({ path: '.qa/english-detail.png' })
   await guest.goto(site + '/workshops')
+  await guest.getByRole('heading', { name: sample.title }).waitFor()
+  await button(guest, 'موافق').click()
   await guest.locator('.card').click()
   await guest.locator('.detail').waitFor()
   await guest.screenshot({ path: '.qa/detail.jpg', fullPage: true })
   const book = async () => {
     await fill(guest, { name: visitor.name, phone: visitor.phone, email: visitor.email })
     await guest.locator('[name=subscribed]').check()
+    await guest.locator('[name=agreed]').check()
     await button(guest, 'تأكيد الحجز').click()
   }
   await button(guest, 'تأكيد الحجز').click()
-  await guest.getByRole('dialog', { name: 'تعذّر الحجز' }).getByText(/الاسم الكامل/).waitFor()
+  await guest.getByRole('dialog', { name: 'تعذّر الحجز' }).getByText(/الاسم الكامل.*الموافقة على الشروط/).waitFor()
   await guest.locator('.outcome.no').waitFor()
   await button(guest, 'حسناً').click()
   await book()
@@ -109,6 +122,12 @@ try {
   await guest.screenshot({ path: '.qa/not-booked.jpg' })
   assert.equal((await f.store.read('workshop_bookings')).length, 1)
   assert.equal((await f.store.read('contacts'))[0].subscribed, true)
+  await guest.goto(site + '/unsubscribe')
+  assert.equal(await guest.locator('.cookies').count(), 0)
+  await fill(guest, { email: visitor.email })
+  await button(guest, 'إلغاء الاشتراك').click()
+  await guest.getByRole('status').waitFor()
+  assert.equal((await f.store.read('contacts'))[0].subscribed, false)
   await worker.reload()
   await worker.locator('select[aria-label="حالة الحجز"]').selectOption('coming')
   await worker.getByText('تم التحديث').waitFor()

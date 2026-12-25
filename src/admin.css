@@ -74,7 +74,7 @@
 table {
   border-collapse: collapse;
   width: 100%;
-  text-align: right;
+  text-align: start;
   font-size: 14px;
 }
 td,
@@ -85,6 +85,7 @@ th {
   max-width: 300px;
 }
 th {
+  text-align: start;
   background: var(--sand);
   white-space: nowrap;
 }
@@ -125,6 +126,19 @@ td select {
 .staffRow {
   padding-block: 16px;
   border-bottom: 1px solid var(--line);
+}
+.englishText {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.englishText summary {
+  font-weight: 650;
+}
+.englishText > div {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
 }
 .pair {
   display: grid;

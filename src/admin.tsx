@@ -12,7 +12,8 @@ import {
   Check,
   RotateCcw,
 } from 'lucide-react'
-import { Dialog, Mark } from './common'
+import { Dialog, Mark, LanguageSwitch } from './common'
+import { t, base, english, locale } from './lang'
 import { api, ApiError } from './api'
 import { PersonFields } from './workshops'
 import { statusLabels, type Booking, type Workshop, type Dashboard, type Contact } from './model'
@@ -20,10 +21,10 @@ import './admin.css'
 
 type Panel = 'workshops' | 'completed' | 'bookings' | 'contacts'
 const titles = {
-  workshops: 'الورش النشطة',
-  completed: 'الورش المنتهية',
-  bookings: 'الحجوزات',
-  contacts: 'جهات الاتصال',
+  workshops: t('الورش النشطة'),
+  completed: t('الورش المنتهية'),
+  bookings: t('الحجوزات'),
+  contacts: t('جهات الاتصال'),
 }
 type Execute = (task: () => Promise<unknown>, success?: string) => Promise<void>
 type Modal = 'requests' | 'team' | 'password' | 'create' | Workshop | Booking
@@ -31,25 +32,25 @@ type Props = { data: Dashboard; execute: Execute; open: (dialog: Modal) => void;
 function credentials(form: HTMLFormElement) {
   const fields = Object.fromEntries(new FormData(form))
   if (fields.confirm !== undefined && fields.password !== fields.confirm)
-    throw new Error('كلمتا المرور غير متطابقتين.')
+    throw new Error(t('كلمتا المرور غير متطابقتين.'))
   return fields
 }
 function PasswordFields() {
   return (
     <>
       <label>
-        كلمة المرور الجديدة
+        {t('كلمة المرور الجديدة')}
         <input
           type="password"
           required
           autoComplete="new-password"
           minLength={8}
           name="password"
-          placeholder="٨ أحرف على الأقل"
+          placeholder={t('٨ أحرف على الأقل')}
         />
       </label>
       <label>
-        تأكيد كلمة المرور
+        {t('تأكيد كلمة المرور')}
         <input type="password" autoComplete="new-password" name="confirm" required minLength={8} />
       </label>
     </>
@@ -77,7 +78,7 @@ function SignIn({
       if (signup) {
         await api('register', values)
         set(false)
-        show('تم إرسال الطلب. يمكنك تسجيل الدخول بعد موافقة الإدارة.')
+        show(t('تم إرسال الطلب. يمكنك تسجيل الدخول بعد موافقة الإدارة.'))
         return 'registered'
       } else await api('login', values)
     })
@@ -85,22 +86,25 @@ function SignIn({
   return (
     <main className="login">
       <form className="form paper" key={String(signup)} onSubmit={submit}>
-        <Mark />
-        <h1>{signup ? 'إنشاء حساب عامل' : 'دخول الفريق'}</h1>
+        <div className="split">
+          <Mark />
+          <LanguageSwitch />
+        </div>
+        <h1>{signup ? t('إنشاء حساب عامل') : t('دخول الفريق')}</h1>
         {signup && (
           <div className="pair">
             <label>
-              الاسم الأول
+              {t('الاسم الأول')}
               <input required name="first_name" maxLength={50} />
             </label>
             <label>
-              اسم العائلة
+              {t('اسم العائلة')}
               <input name="last_name" required maxLength={50} />
             </label>
           </div>
         )}
         <label>
-          اسم المستخدم
+          {t('اسم المستخدم')}
           <input
             required
             dir="ltr"
@@ -113,12 +117,12 @@ function SignIn({
         </label>
         {signup ? (
           <>
-            <small>حروف إنجليزية وأرقام ونقطة أو شرطة عادية أو سفلية</small>
+            <small>{t('حروف إنجليزية وأرقام ونقطة أو شرطة عادية أو سفلية')}</small>
             <PasswordFields />
           </>
         ) : (
           <label>
-            كلمة المرور
+            {t('كلمة المرور')}
             <input type="password" name="password" autoComplete="current-password" required />
           </label>
         )}
@@ -129,7 +133,7 @@ function SignIn({
         )}
         {(notice || message) && <p role="status">{notice || message}</p>}
         <button className="btn" disabled={busy}>
-          {signup ? 'إرسال الطلب' : 'تسجيل الدخول'}
+          {signup ? t('إرسال الطلب') : t('تسجيل الدخول')}
         </button>
         <button
           type="button"
@@ -138,7 +142,7 @@ function SignIn({
             show('')
           }}
         >
-          {signup ? 'العودة لتسجيل الدخول' : 'عامل جديد؟ إنشاء حساب'}
+          {signup ? t('العودة لتسجيل الدخول') : t('عامل جديد؟ إنشاء حساب')}
         </button>
       </form>
     </main>
@@ -148,24 +152,24 @@ function Editor({ w }: { w?: Workshop }) {
   return (
     <>
       <label>
-        عنوان الورشة
+        {t('عنوان الورشة')}
         <input required name="title" defaultValue={w?.title} maxLength={200} />
       </label>
       <div className="pair">
         <label>
-          التصنيف
+          {t('التصنيف')}
           <input required name="category" defaultValue={w?.category} />
         </label>
         <label>
-          مقدّم العرض
+          {t('مقدّم العرض')}
           <input name="host" required defaultValue={w?.host} />
         </label>
         <label>
-          التاريخ
+          {t('التاريخ')}
           <input type="date" name="day" required defaultValue={w?.day} />
         </label>
         <label>
-          السعة
+          {t('السعة')}
           <input
             type="number"
             min={w?.reserved || 0}
@@ -175,41 +179,72 @@ function Editor({ w }: { w?: Workshop }) {
           />
         </label>
         <label>
-          وقت البداية
+          {t('وقت البداية')}
           <input type="time" name="time" required defaultValue={w?.time} />
         </label>
         <label>
-          وقت الانتهاء
+          {t('وقت الانتهاء')}
           <input type="time" name="duration" required defaultValue={w?.duration} />
         </label>
       </div>
       <label>
-        نبذة قصيرة
+        {t('نبذة قصيرة')}
         <textarea required maxLength={600} name="excerpt" defaultValue={w?.excerpt} />
       </label>
       <label>
-        الوصف
+        {t('الوصف')}
         <textarea rows={4} required name="description" defaultValue={w?.description} />
       </label>
+      <details className="englishText" open={!!(w?.title_en || w?.excerpt_en || w?.description_en)}>
+        <summary>{t('النص بالإنجليزية (اختياري)')}</summary>
+        <small>{t('يظهر في النسخة الإنجليزية من الموقع. الخانة الفارغة يظهر مكانها النص الأصلي.')}</small>
+        <div lang="en" dir="ltr">
+          <label>
+            Title
+            <input name="title_en" maxLength={200} defaultValue={w?.title_en || ''} />
+          </label>
+          <div className="pair">
+            <label>
+              Category
+              <input name="category_en" maxLength={100} defaultValue={w?.category_en || ''} />
+            </label>
+            <label>
+              Host
+              <input name="host_en" maxLength={150} defaultValue={w?.host_en || ''} />
+            </label>
+          </div>
+          <label>
+            Short summary
+            <textarea name="excerpt_en" maxLength={600} defaultValue={w?.excerpt_en || ''} />
+          </label>
+          <label>
+            Description
+            <textarea name="description_en" rows={4} defaultValue={w?.description_en || ''} />
+          </label>
+        </div>
+      </details>
       <label>
-        رابط مختصر (اختياري)
+        {t('رابط مختصر (اختياري)')}
         <input dir="ltr" name="slug" defaultValue={w?.slug} />
       </label>
       <label>
-        الصورة
+        {t('الصورة')}
         <select name="image_key" defaultValue={w?.image_key || 'coffee'}>
-          {w?.image_key?.startsWith('uploads/') && <option value={w.image_key}>الصورة الحالية</option>}
-          <option value="coffee">القهوة</option>
-          <option value="calligraphy">الخط</option>
-          <option value="photography">التصوير</option>
+          {w?.image_key?.startsWith('uploads/') && (
+            <option value={w.image_key}>{t('الصورة الحالية')}</option>
+          )}
+          <option value="coffee">{t('القهوة')}</option>
+          <option value="calligraphy">{t('الخط')}</option>
+          <option value="photography">{t('التصوير')}</option>
         </select>
       </label>
       <label>
-        رفع صورة بديلة
+        {t('رفع صورة بديلة')}
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" />
       </label>
       <small>
-        JPEG، PNG، WebP · يفضّل <bdi>1600 × 1200</bdi> بكسل بنسبة <bdi>4:3</bdi> · حد أقصى 5 MB
+        {t('JPEG، PNG، WebP · يفضّل')} <bdi>1600 × 1200</bdi> {t('بكسل بنسبة')} <bdi>4:3</bdi>{' '}
+        {t('· حد أقصى 5 MB')}
       </small>
     </>
   )
@@ -236,14 +271,14 @@ function EditDialog({
       const photo = fd.get('photo') as File
       fd.delete('photo')
       if (String(fd.get('duration')) <= String(fd.get('time')))
-        throw new Error('وقت الانتهاء يجب أن يكون بعد البداية.')
-      if (photo.size > 5 * 1024 * 1024) throw new Error('حجم الصورة أكبر من 5 MB.')
+        throw new Error(t('وقت الانتهاء يجب أن يكون بعد البداية.'))
+      if (photo.size > 5 * 1024 * 1024) throw new Error(t('حجم الصورة أكبر من 5 MB.'))
       if (photo.size) fd.set('image_key', (await api<{ path: string }>('upload', photo)).path)
       await api('manage', {
         action: 'save',
         workshop: { ...Object.fromEntries(fd), capacity: Number(fd.get('capacity')), id: w?.id },
       })
-    }, 'تم الحفظ')
+    }, t('تم الحفظ'))
   }
   const workers = data.team.filter((s) => s.status === (modal === 'team' ? 'approved' : 'pending'))
   return (
@@ -251,22 +286,22 @@ function EditDialog({
       side={side}
       title={
         modal === 'team'
-          ? 'فريق العمل'
+          ? t('فريق العمل')
           : modal === 'requests'
-            ? 'طلبات الانضمام'
+            ? t('طلبات الانضمام')
             : modal === 'password'
-              ? 'تغيير كلمة المرور'
+              ? t('تغيير كلمة المرور')
               : booking
-                ? 'تعديل الحجز'
+                ? t('تعديل الحجز')
                 : w
-                  ? 'تعديل الورشة'
-                  : 'إضافة ورشة'
+                  ? t('تعديل الورشة')
+                  : t('إضافة ورشة')
       }
       close={close}
     >
       {side ? (
         <>
-          {workers.length === 0 && <p>القائمة فارغة.</p>}
+          {workers.length === 0 && <p>{t('القائمة فارغة.')}</p>}
           {workers.map((s) => (
             <div className="split staffRow" key={s.id}>
               <div>
@@ -280,25 +315,28 @@ function EditDialog({
                     disabled={busy}
                     className="chip"
                     onClick={() =>
-                      void execute(() => api('manage', { action: 'approve', id: s.id }), 'تمت الموافقة')
+                      void execute(
+                        () => api('manage', { action: 'approve', id: s.id }),
+                        t('تمت الموافقة'),
+                      )
                     }
                   >
-                    موافقة
+                    {t('موافقة')}
                   </button>
                 )}
                 <button
                   disabled={busy}
                   className="error"
                   onClick={() => {
-                    if (confirm(modal === 'team' ? 'إزالة العامل من الفريق؟' : 'رفض هذا الطلب؟'))
+                    if (confirm(modal === 'team' ? t('إزالة العامل من الفريق؟') : t('رفض هذا الطلب؟')))
                       void execute(
                         () =>
                           api('manage', { action: modal === 'team' ? 'remove' : 'reject', id: s.id }),
-                        'تم التحديث',
+                        t('تم التحديث'),
                       )
                   }}
                 >
-                  {modal === 'team' ? 'إزالة' : 'رفض'}
+                  {modal === 'team' ? t('إزالة') : t('رفض')}
                 </button>
               </div>
             </div>
@@ -309,12 +347,12 @@ function EditDialog({
           {booking ? (
             <>
               <PersonFields value={booking} />
-              {booking.contact_id && <small>سيتم تحديث جهة الاتصال وجميع حجوزاتها.</small>}
+              {booking.contact_id && <small>{t('سيتم تحديث جهة الاتصال وجميع حجوزاتها.')}</small>}
             </>
           ) : modal === 'password' ? (
             <>
               <label>
-                كلمة المرور الحالية
+                {t('كلمة المرور الحالية')}
                 <input required type="password" autoComplete="current-password" name="current" />
               </label>
               <PasswordFields />
@@ -323,7 +361,7 @@ function EditDialog({
             <Editor w={w} />
           )}
           <button className="btn" disabled={busy}>
-            {busy ? 'جارٍ الحفظ…' : 'حفظ التغييرات'}
+            {busy ? t('جارٍ الحفظ…') : t('حفظ التغييرات')}
           </button>
         </form>
       )}
@@ -339,7 +377,7 @@ type Item = Workshop | Booking | Contact
 async function exportRows(title: string, headers: string[], rows: string[][]) {
   const { default: Excel } = await import('exceljs')
   const book = new Excel.Workbook(),
-    sheet = book.addWorksheet(title, { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] })
+    sheet = book.addWorksheet(title, { views: [{ rightToLeft: !english, state: 'frozen', ySplit: 1 }] })
   sheet.addRow(headers)
   sheet.addRows(rows)
   sheet.getRow(1).font = { bold: true }
@@ -367,7 +405,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
   for (const b of data.bookings)
     if (b.contact_id) {
       const set = linked.get(b.contact_id) || new Set<string>()
-      set.add(names.get(b.workshop_id) || 'غير متاح')
+      set.add(names.get(b.workshop_id) || t('غير متاح'))
       linked.set(b.contact_id, set)
     }
   const matches = (s: string) => s.toLowerCase().includes(q.toLowerCase().trim())
@@ -381,15 +419,15 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
   const visible = all ? rows : rows.slice(0, 5)
   const checked = visible.filter((item) => selected.includes(item.id)).map((i) => i.id)
   const headers = isBooking
-    ? ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'الورشة', 'الحالة', 'تاريخ الحجز']
+    ? [t('الاسم'), t('الهاتف'), t('البريد الإلكتروني'), t('الورشة'), t('الحالة'), t('تاريخ الحجز')]
     : isContact
-      ? ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'الورش', 'الاشتراك']
-      : ['الورشة', 'الموعد', 'مقدّم العرض', 'التصنيف', 'الحجوزات', 'السعة']
+      ? [t('الاسم'), t('الهاتف'), t('البريد الإلكتروني'), t('الورش'), t('الاشتراك')]
+      : [t('الورشة'), t('الموعد'), t('مقدّم العرض'), t('التصنيف'), t('الحجوزات'), t('السعة')]
   function values(item: Item) {
     if ('slug' in item)
       return [
         item.title,
-        item.day + ' ' + item.time + ' إلى ' + item.duration,
+        item.day + ' ' + item.time + t(' إلى ') + item.duration,
         item.host,
         item.category,
         String(item.reserved),
@@ -399,28 +437,28 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
     return 'status' in item
       ? [
           ...start,
-          names.get(item.workshop_id) || 'غير متاح',
+          names.get(item.workshop_id) || t('غير متاح'),
           statusLabels[item.status],
-          new Date(item.created_at).toLocaleDateString('ar-PS', { timeZone: 'Asia/Jerusalem' }),
+          new Date(item.created_at).toLocaleDateString(locale, { timeZone: 'Asia/Jerusalem' }),
         ]
       : [
           ...start,
-          Array.from(linked.get(item.id) || []).join('، '),
-          item.subscribed ? 'مشترك' : 'غير مشترك',
+          Array.from(linked.get(item.id) || []).join(english ? ', ' : t('، ')),
+          item.subscribed ? t('مشترك') : t('غير مشترك'),
         ]
   }
   function mutate(command: unknown) {
-    void execute(() => api('manage', command), 'تم التحديث')
+    void execute(() => api('manage', command), t('تم التحديث'))
   }
   function remove(ids: string[]) {
     if (
       confirm(
-        'تأكيد حذف ' +
+        t('تأكيد حذف ') +
           ids.length +
-          ' من ' +
+          t(' من ') +
           titles[kind] +
-          '؟ ' +
-          (isBooking ? '' : 'سيتم حذف كل الحجوزات المرتبطة أيضاً.'),
+          t('؟ ') +
+          (isBooking ? '' : t('سيتم حذف كل الحجوزات المرتبطة أيضاً.')),
       )
     ) {
       mutate({ action: 'delete', table, ids })
@@ -432,8 +470,9 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
       <div className="split">
         <h2>{titles[kind]}</h2>
         {!all && (
-          <a className="underline" href={'/admin?view=' + kind}>
-            عرض الكل ({rows.length})
+          <a className="underline" href={base + '/admin?view=' + kind}>
+            {t('عرض الكل (')}
+            {rows.length})
           </a>
         )}
       </div>
@@ -441,14 +480,14 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
         <div className="row">
           {isBooking ? (
             <select
-              aria-label="الورشة"
+              aria-label={t('الورشة')}
               value={wid}
               onChange={(e) => {
                 filter(e.target.value)
                 select([])
               }}
             >
-              <option value="">كل الورش</option>
+              <option value="">{t('كل الورش')}</option>
               {data.workshops.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.title}
@@ -458,8 +497,8 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
           ) : (
             <input
               type="search"
-              placeholder={isContact ? 'الاسم، الهاتف أو البريد' : 'ابحث بعنوان الورشة'}
-              aria-label={'بحث في ' + titles[kind]}
+              placeholder={isContact ? t('الاسم، الهاتف أو البريد') : t('ابحث بعنوان الورشة')}
+              aria-label={t('بحث في ') + titles[kind]}
               value={q}
               onChange={(e) => {
                 search(e.target.value)
@@ -477,7 +516,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                   select([])
                 }}
               />
-              المشتركون فقط
+              {t('المشتركون فقط')}
             </label>
           )}
         </div>
@@ -485,7 +524,8 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
           {checked.length > 0 && (
             <button className="error inline" disabled={busy} onClick={() => remove(checked)}>
               <Trash2 />
-              حذف المحدد ({checked.length})
+              {t('حذف المحدد (')}
+              {checked.length})
             </button>
           )}
           <button
@@ -493,7 +533,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
             disabled={!rows.length}
             onClick={() =>
               void exportRows(titles[kind], headers, rows.map(values)).catch(() =>
-                alert('تعذّر تصدير الملف. حاول مجددًا.'),
+                alert(t('تعذّر تصدير الملف. حاول مجددًا.')),
               )
             }
           >
@@ -503,7 +543,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
         </div>
       </div>
       {visible.length === 0 ? (
-        <p>لا توجد نتائج.</p>
+        <p>{t('لا توجد نتائج.')}</p>
       ) : (
         <div className="scrollTable">
           <table>
@@ -511,7 +551,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
               <tr>
                 <th>
                   <input
-                    aria-label="تحديد الكل"
+                    aria-label={t('تحديد الكل')}
                     type="checkbox"
                     checked={checked.length === visible.length}
                     onChange={(e) => select(e.target.checked ? visible.map((v) => v.id) : [])}
@@ -520,7 +560,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                 {headers.map((label) => (
                   <th key={label}>{label}</th>
                 ))}
-                <th>إجراءات</th>
+                <th>{t('إجراءات')}</th>
               </tr>
             </thead>
             <tbody>
@@ -532,7 +572,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={'تحديد ' + ('title' in item ? item.title : item.name)}
+                        aria-label={t('تحديد ') + ('title' in item ? item.title : item.name)}
                         checked={checked.includes(id)}
                         onChange={(e) =>
                           select(e.target.checked ? [...checked, id] : checked.filter((c) => c !== id))
@@ -543,7 +583,7 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                       <td key={i}>
                         {'status' in item && i === 4 ? (
                           <select
-                            aria-label="حالة الحجز"
+                            aria-label={t('حالة الحجز')}
                             disabled={busy}
                             className={item.status}
                             value={item.status}
@@ -570,13 +610,15 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                         ) : isContact && i === 3 ? (
                           courses.length > 1 ? (
                             <details>
-                              <summary>{courses.length} ورش</summary>
+                              <summary>
+                                {courses.length} {t('ورش')}
+                              </summary>
                               {value}
                             </details>
                           ) : value ? (
                             <span className="chip">{value}</span>
                           ) : (
-                            'غير متاح'
+                            t('غير متاح')
                           )
                         ) : (
                           <bdi>{value}</bdi>
@@ -589,10 +631,13 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                           <button
                             disabled={busy}
                             type="button"
-                            aria-label={item.completed ? 'إعادة تفعيل' : 'إنهاء الورشة'}
-                            title={item.completed ? 'إعادة تفعيل' : 'إنهاء الورشة'}
+                            aria-label={item.completed ? t('إعادة تفعيل') : t('إنهاء الورشة')}
+                            title={item.completed ? t('إعادة تفعيل') : t('إنهاء الورشة')}
                             onClick={() => {
-                              if (item.completed || confirm('إنهاء الورشة وإخفاؤها من القائمة العامة؟'))
+                              if (
+                                item.completed ||
+                                confirm(t('إنهاء الورشة وإخفاؤها من القائمة العامة؟'))
+                              )
                                 mutate({ action: 'complete', id, completed: !item.completed })
                             }}
                           >
@@ -600,14 +645,14 @@ function Section({ data, execute, open, busy, kind, all }: Props & { kind: Panel
                           </button>
                         )}
                         {!('subscribed' in item) && (
-                          <button aria-label="تعديل" onClick={() => open(item)}>
+                          <button aria-label={t('تعديل')} onClick={() => open(item)}>
                             <Pencil />
                           </button>
                         )}
                         <button
                           className="error"
                           disabled={busy}
-                          aria-label="حذف"
+                          aria-label={t('حذف')}
                           onClick={() => remove([id])}
                         >
                           <Trash2 />
@@ -659,7 +704,7 @@ export default function Admin() {
       if (e instanceof ApiError && e.status === 401) {
         set(undefined)
         open(undefined)
-        if (!data && e.message.includes('سجّل الدخول')) return
+        if (!data && e.message === t('سجّل الدخول للمتابعة.')) return
       }
       warn((e as Error).message)
     } finally {
@@ -684,21 +729,23 @@ export default function Admin() {
           <b>{data.me.first_name || data.me.username}</b>
         </div>
         <div className="row">
+          <LanguageSwitch />
           {data.me.role === 'admin' && (
             <>
               <button className="inline" onClick={() => props.open('requests')}>
                 <Mail />
-                الطلبات ({data.team.filter((s) => s.status === 'pending').length})
+                {t('الطلبات (')}
+                {data.team.filter((s) => s.status === 'pending').length})
               </button>
               <button className="inline" onClick={() => props.open('team')}>
                 <Users />
-                الفريق
+                {t('الفريق')}
               </button>
             </>
           )}
           <button className="inline" onClick={() => props.open('password')}>
             <KeyRound />
-            كلمة المرور
+            {t('كلمة المرور')}
           </button>
           <button
             className="inline"
@@ -714,22 +761,22 @@ export default function Admin() {
             }}
           >
             <LogOut />
-            خروج
+            {t('خروج')}
           </button>
         </div>
       </div>
       <div className="split adminHeading">
         {full ? (
-          <a href="/admin" className="inline">
+          <a href={base + '/admin'} className="inline">
             <ArrowRight />
-            لوحة الإدارة
+            {t('لوحة الإدارة')}
           </a>
         ) : (
-          <h1>لوحة الإدارة</h1>
+          <h1>{t('لوحة الإدارة')}</h1>
         )}
         <button className="btn" onClick={() => props.open('create')}>
           <Plus />
-          إضافة ورشة
+          {t('إضافة ورشة')}
         </button>
       </div>
       {error && !modal && (

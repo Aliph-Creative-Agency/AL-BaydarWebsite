@@ -13,6 +13,7 @@ try {
       reducedMotion: mobile ? 'reduce' : 'no-preference',
     })
     p.setDefaultTimeout(10000)
+    await p.addInitScript(() => localStorage.setItem('baydar-cookies', '1'))
     p.on('console', (msg) => {
       if (msg.type() === 'error') {
         console.log(msg.text().slice(0, 750))
@@ -30,6 +31,23 @@ try {
       await p.screenshot({ path: '.qa/' + name + (mobile ? '-phone' : '') + '.jpg', quality: 87 })
     }
     await p.goto('http://127.0.0.1:4180/#community')
+    if (mobile) {
+      // Phones first see one clear button, then two inside the tour.
+      assert.equal(await l('.modelButton').count(), 0)
+      await click('.entry')
+      assert.equal(await l('.pocket button').count(), 2)
+      const x = async () => (await l('.door[data-place=screen]').boundingBox()).x
+      await p.waitForTimeout(900)
+      const before = await x()
+      const touch = await p.context().newCDPSession(p)
+      const send = (type, at) =>
+        touch.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at, y: 520 }] : [] })
+      await send('touchStart', 150)
+      for (let at = 160; at <= 230; at += 10) await send('touchMove', at)
+      await send('touchEnd')
+      await p.waitForTimeout(500)
+      assert.ok(Math.abs((await x()) - before) > 15, 'one finger looks around')
+    }
     await l('.modelButton').waitFor()
     assert.equal(await l('.daylight, .sunPath').count(), 0)
     assert.doesNotMatch(await p.title(), /[—–]|--/)
@@ -56,12 +74,21 @@ try {
     await click('.roomCard .btn')
     await l('.door[data-place=hall]').waitFor({ state: 'attached' })
     await shot('study')
-    await l('.guideRow select').selectOption('0.75')
-    await click('.guideRow button')
+    if (mobile) {
+      await click('.pocket button:first-child')
+      assert.equal(await l('.roomList button').count(), 4)
+      await shot('rooms')
+      await click('.dialogInner > .btn')
+    } else {
+      assert.doesNotMatch(await l('.roomNav').innerText(), /المكتب/)
+      await l('.guideRow select').selectOption('0.75')
+      await click('.guideRow button')
+    }
     await p.getByText('السبورة', { exact: true }).waitFor()
     await shot('guide')
     await click('.guideCopy button')
-    await click('.roomNav .row:last-child button:first-child')
+    if (mobile) await click('.pocket button:first-child')
+    await click(mobile ? '.roomList button:first-child' : '.roomNav .row:last-child button:first-child')
     await click('[data-place=screen]')
     await shot('glass')
     await click('.startShow')

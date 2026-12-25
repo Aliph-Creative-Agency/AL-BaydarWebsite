@@ -13,6 +13,7 @@ try {
       hasTouch: mobile,
     })
     page.setDefaultTimeout(10000)
+    await page.addInitScript(() => localStorage.setItem('baydar-cookies', '1'))
     page.on('pageerror', (e) => console.log('page error', e.message))
     page.on('console', (msg) => {
       if (msg.type() === 'error') console.log('error', msg.text().slice(0, 140))
@@ -27,7 +28,7 @@ try {
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(1450)
     await shot('hero')
-    await page.getByLabel('الصورة التالية').click()
+    await page.getByLabel('إيقاف تبديل الصور').click()
     await page.locator('.shown[src*="community"]').waitFor()
     await page.getByLabel('الصورة السابقة').click()
     await page.getByText('تعرّف علينا').click()

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { t, direction } from './lang'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   ArrowDown,
   MoveHorizontal,
@@ -13,6 +14,8 @@ import {
   Gauge,
   ZoomIn,
   ZoomOut,
+  DoorOpen,
+  Map as MapIcon,
 } from 'lucide-react'
 import { House, FloorPlan } from './House'
 import {
@@ -29,6 +32,7 @@ import {
   type Scene,
 } from './places'
 import { download } from './download'
+import { Dialog } from './common'
 
 const labels = { ...rooms, ...info }
 function isScene(id: Target): id is Scene {
@@ -46,22 +50,29 @@ function rest(upright = 12) {
   return innerWidth > innerHeight ? 29 : upright
 }
 const album = [
-  ['community', 'مجتمع يلتقي وينتمي'],
-  ['guidance', 'معرفة تُشارك'],
-  ['craft', 'أفكار تتحوّل إلى فعل'],
+  ['community', t('مجتمع يلتقي وينتمي')],
+  ['guidance', t('معرفة تُشارك')],
+  ['craft', t('أفكار تتحوّل إلى فعل')],
 ]
 // How long the automatic tour stays at each stop.
 const paces = { '0.75': 3700, '1': 2800, '1.5': 1900, '2': 1400 }
 type Pace = keyof typeof paces
+const small = matchMedia('(max-width: 740px), (pointer: coarse) and (max-height: 500px)')
+function watch(changed: () => void) {
+  small.addEventListener('change', changed)
+  return () => small.removeEventListener('change', changed)
+}
+// Rooms with their own photograph. The office is reached from its door or the model.
+const scenes = Object.keys(images) as Scene[]
 // Visit stops in one sweep around the room, so the camera never doubles back.
 function stops(id: Scene) {
-  return [...points[id]].sort((a, b) => a[1] - b[1])
+  return points[id].filter(([id]) => id !== 'office').sort((a, b) => a[1] - b[1])
 }
 function PaceMenu({ pace, change }: { pace: Pace; change: (pace: Pace) => void }) {
   return (
     <label className="glass pace">
       <Gauge size={16} />
-      السرعة
+      {t('السرعة')}
       <select value={pace} onChange={(e) => change(e.target.value as Pace)}>
         {(['0.75', '1', '1.5', '2'] as const).map((p) => (
           <option key={p} value={p}>
@@ -97,6 +108,10 @@ export default function Tour() {
     [attempt, retry] = useState(0)
   const [near, load] = useState(false)
   const [map, showMap] = useState(false)
+  const phone = useSyncExternalStore(watch, () => small.matches)
+  // The phone's list of rooms, and its hint until the first touch.
+  const [list, showList] = useState(false)
+  const [hint, showHint] = useState(true)
   const [slide, setSlide] = useState<number | null>(null)
   const [step, setStep] = useState<number | null>(null)
   const [pace, setPace] = useState<Pace>('1')
@@ -115,10 +130,7 @@ export default function Tour() {
   // Kept apart from the camera so changing speed never restarts the current stop's movement.
   useEffect(() => {
     if (step === null || !isScene(room)) return
-    const timer = setTimeout(
-      () => setStep(step + 1 < points[room].length ? step + 1 : null),
-      paces[pace],
-    )
+    const timer = setTimeout(() => setStep(step + 1 < stops(room).length ? step + 1 : null), paces[pace])
     return () => clearTimeout(timer)
   }, [step, room, pace])
   const [initialized, setInitialized] = useState(false)
@@ -174,7 +186,7 @@ export default function Tour() {
         minFov: 15,
         defaultZoomLvl: rest(),
         plugins: [MarkersPlugin],
-        lang: { twoFingers: 'استخدم إصبعين للتحريك', loadError: 'تعذّر تحميل الصورة' },
+        lang: { twoFingers: t('استخدم إصبعين للتحريك'), loadError: t('تعذّر تحميل الصورة') },
       })
       const markers =
         viewer.getPlugin<import('@photo-sphere-viewer/markers-plugin').MarkersPlugin>(MarkersPlugin)
@@ -286,7 +298,9 @@ export default function Tour() {
             html:
               '<button type="button" class="door" data-place="' +
               id +
-              '" dir="rtl"><span aria-hidden="true">' +
+              '" dir="' +
+              direction +
+              '"><span aria-hidden="true">' +
               (isScene(id) ? '↗' : 'i') +
               '</span>' +
               labels[id].title +
@@ -435,6 +449,8 @@ export default function Tour() {
                 }
               }
               setExplore(true)
+              // Once inside a room on a phone, one finger looks around. The exit button is always there.
+              viewer.setOption('touchmoveTwoFingers', !small.matches)
               viewer.setOption('mousemove', true)
               mark()
               if (id && scene !== id) await visit(id, true)
@@ -500,18 +516,28 @@ export default function Tour() {
     }
   }, [near, attempt])
   const place = rooms[room]
+  function openMap() {
+    setBubble(undefined)
+    setSlide(null)
+    setStep(null)
+    showMap(true)
+  }
+  function startGuide() {
+    setBubble(undefined)
+    setStep(0)
+  }
   return (
     <section
       ref={track}
       id="community"
       className={'track ' + (failed ? 'failed' : '')}
-      aria-label="مساحات البيدر"
+      aria-label={t('مساحات البيدر')}
     >
       <div
-        className={'stage ' + (explore ? 'free' : '')}
+        className={'stage ' + (explore ? 'free ' : '') + (phone ? 'phone' : '')}
         data-map={map || undefined}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && !map)
+          if (e.key === 'Escape' && !map && !list)
             step !== null
               ? setStep(null)
               : slide !== null
@@ -527,6 +553,7 @@ export default function Tour() {
           dir="ltr"
           onPointerDownCapture={(e) => {
             press.current = { x: e.clientX, y: e.clientY }
+            if (explore) showHint(false)
           }}
           onClickCapture={(e) => {
             // PSV coalesces fast successive selections. Preserve native button activation too.
@@ -540,30 +567,19 @@ export default function Tour() {
           }}
         />
         <div className="stageHead split">
-          <h2>مساحات البيدر</h2>
+          <h2>{phone && explore ? place.title : t('مساحات البيدر')}</h2>
           {explore ? (
             <button className="glass" disabled={busy} onClick={() => controls.current?.exit()}>
               <LogOut size={17} />
-              خروج من الاستكشاف
+              {phone ? t('خروج') : t('خروج من الاستكشاف')}
             </button>
           ) : (
             <a className="glass" href="#workshops">
-              تخطَّ الجولة <ArrowDown size={17} />
+              {t('تخطَّ الجولة')} <ArrowDown size={17} />
             </a>
           )}
         </div>
-        {initialized && !failed && (
-          <FloorPlan
-            room={room}
-            busy={busy}
-            open={() => {
-              setBubble(undefined)
-              setSlide(null)
-              setStep(null)
-              showMap(true)
-            }}
-          />
-        )}
+        {initialized && !failed && !phone && <FloorPlan room={room} busy={busy} open={openMap} />}
         {map && (
           <House
             room={room}
@@ -576,7 +592,7 @@ export default function Tour() {
         )}
         {failed ? (
           <div className="sceneCopy">
-            <p>تعذّر عرض الجولة على هذا الجهاز.</p>
+            <p>{t('تعذّر عرض الجولة على هذا الجهاز.')}</p>
             <button
               className="btn gold"
               onClick={() => {
@@ -587,7 +603,7 @@ export default function Tour() {
                 retry((a) => a + 1)
               }}
             >
-              إعادة المحاولة
+              {t('إعادة المحاولة')}
             </button>
           </div>
         ) : stop ? (
@@ -599,9 +615,9 @@ export default function Tour() {
             <div className="row">
               <button className="glass" onClick={() => setStep(null)}>
                 <Square size={15} />
-                إيقاف الجولة
+                {t('إيقاف الجولة')}
               </button>
-              <PaceMenu pace={pace} change={setPace} />
+              {!phone && <PaceMenu pace={pace} change={setPace} />}
             </div>
           </div>
         ) : slide !== null ? (
@@ -609,7 +625,7 @@ export default function Tour() {
             <div className="row showControls">
               <button
                 className="glass"
-                aria-label="الصورة السابقة"
+                aria-label={t('الصورة السابقة')}
                 onClick={() => setSlide((slide + 2) % 3)}
               >
                 <ArrowRight />
@@ -617,60 +633,93 @@ export default function Tour() {
               <strong aria-live="polite">{album[slide][1]}</strong>
               <button
                 className="glass"
-                aria-label="الصورة التالية"
+                aria-label={t('الصورة التالية')}
                 onClick={() => setSlide((slide + 1) % 3)}
               >
                 <ArrowLeft />
               </button>
               <button className="glass" onClick={() => setSlide(null)}>
                 <X size={18} />
-                إنهاء العرض
+                {t('إنهاء العرض')}
               </button>
             </div>
           </div>
         ) : explore ? (
           <>
-            <div className="zoomer">
-              <button className="glass" aria-label="تقريب" title="تقريب" onClick={() => controls.current?.zoom(true)}>
-                <ZoomIn size={20} />
-              </button>
-              <button className="glass" aria-label="إبعاد" title="إبعاد" onClick={() => controls.current?.zoom(false)}>
-                <ZoomOut size={20} />
-              </button>
-            </div>
-            <div className="roomNav">
-              <div className="row guideRow">
-                <button
-                  disabled={busy}
-                  className="glass"
-                  onClick={() => {
-                    setBubble(undefined)
-                    setStep(0)
-                  }}
-                >
-                  <Play size={16} />
-                  جولة قصيرة
-                </button>
-                <PaceMenu pace={pace} change={setPace} />
-                <span className="inline">
-                  <MoveHorizontal />
-                  اسحب للتجوّل، واضغط مرتين للتقريب
-                </span>
-              </div>
-              <div className="row">
-                {(Object.keys(rooms) as Room[]).map((id) => (
+            {phone ? (
+              !bubble && (
+                <div className="roomNav pocket">
+                  {hint && <p>{t('حرّك إصبعك على الصورة لترى الغرفة')}</p>}
+                  <div>
+                    <button
+                      className="glass"
+                      disabled={busy}
+                      aria-haspopup="dialog"
+                      onClick={() => showList(true)}
+                    >
+                      <DoorOpen />
+                      {t('اختر غرفة')}
+                    </button>
+                    <button
+                      className="glass modelButton"
+                      disabled={busy}
+                      aria-haspopup="dialog"
+                      onClick={openMap}
+                    >
+                      <MapIcon />
+                      {t('خريطة المكان')}
+                    </button>
+                  </div>
+                </div>
+              )
+            ) : (
+              <>
+                <div className="zoomer">
                   <button
                     className="glass"
-                    disabled={busy}
-                    aria-pressed={id === room}
-                    key={id}
-                    onClick={() => controls.current?.visit(id)}
+                    aria-label={t('تقريب')}
+                    title={t('تقريب')}
+                    onClick={() => controls.current?.zoom(true)}
                   >
-                    {rooms[id].title}
+                    <ZoomIn size={20} />
                   </button>
-                ))}
-              </div>
-            </div>
+                  <button
+                    className="glass"
+                    aria-label={t('إبعاد')}
+                    title={t('إبعاد')}
+                    onClick={() => controls.current?.zoom(false)}
+                  >
+                    <ZoomOut size={20} />
+                  </button>
+                </div>
+                <div className="roomNav">
+                  <div className="row guideRow">
+                    <button disabled={busy} className="glass" onClick={startGuide}>
+                      <Play size={16} />
+                      {t('جولة قصيرة')}
+                    </button>
+                    <PaceMenu pace={pace} change={setPace} />
+                    <span className="inline">
+                      <MoveHorizontal />
+                      {t('اسحب للتجوّل، واضغط مرتين للتقريب')}
+                    </span>
+                  </div>
+                  <div className="row">
+                    {scenes.map((id) => (
+                      <button
+                        className="glass"
+                        disabled={busy}
+                        aria-pressed={id === room}
+                        key={id}
+                        onClick={() => controls.current?.visit(id)}
+                      >
+                        {rooms[id].title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
             {bubble && (
               <aside
                 className="bubble"
@@ -681,7 +730,11 @@ export default function Tour() {
               >
                 <div className="split">
                   <h3>{labels[bubble].title}</h3>
-                  <button className="circle" aria-label="إغلاق" onClick={() => setBubble(undefined)}>
+                  <button
+                    className="circle"
+                    aria-label={t('إغلاق')}
+                    onClick={() => setBubble(undefined)}
+                  >
                     <X />
                   </button>
                 </div>
@@ -695,7 +748,7 @@ export default function Tour() {
                     }}
                   >
                     <Projector />
-                    اعرض صور البيدر
+                    {t('اعرض صور البيدر')}
                   </button>
                 )}
               </aside>
@@ -713,12 +766,12 @@ export default function Tour() {
             {ready ? (
               <button className="glass entry" disabled={busy} onClick={() => controls.current?.enter()}>
                 <Scan />
-                اضغط للاستكشاف
+                {t('اضغط للاستكشاف')}
               </button>
             ) : (
               <span className="inline">
                 <ArrowDown size={18} />
-                مرّر للتجوّل بزاوية 360°
+                {t('مرّر للتجوّل بزاوية 360°')}
               </span>
             )}
           </div>
@@ -727,16 +780,45 @@ export default function Tour() {
           <div
             className="sharpening"
             role="progressbar"
-            aria-label="تحميل الصورة بدقة عالية"
+            aria-label={t('تحميل الصورة بدقة عالية')}
             aria-valuenow={Math.round(quality * 100)}
           >
             <span>
-              جارٍ تحسين دقة الصورة <bdi>{Math.round(quality * 100)}%</bdi>
+              {t('جارٍ تحسين دقة الصورة')} <bdi>{Math.round(quality * 100)}%</bdi>
             </span>
             <i>
               <b style={{ transform: 'scaleX(' + quality + ')' }} />
             </i>
           </div>
+        )}
+        {list && (
+          <Dialog title={t('اختر غرفة')} close={() => showList(false)}>
+            <div className="roomList">
+              {scenes.map((id) => (
+                <button
+                  key={id}
+                  aria-current={id === room || undefined}
+                  onClick={() => {
+                    showList(false)
+                    if (id !== room) controls.current?.visit(id)
+                  }}
+                >
+                  <strong>{rooms[id].title}</strong>
+                  <span>{rooms[id].type}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              className="btn"
+              onClick={() => {
+                showList(false)
+                startGuide()
+              }}
+            >
+              <Play size={18} />
+              {t('جولة تلقائية في هذه الغرفة')}
+            </button>
+          </Dialog>
         )}
         <div className="progress" ref={line} />
       </div>

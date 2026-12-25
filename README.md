@@ -12,6 +12,12 @@ Open [the site](http://127.0.0.1:4180/) or [staff sign-in](http://127.0.0.1:4180
 
 The desktop copy includes installed dependencies for this Windows machine. To reinstall them, use Node 24 and run npm ci. For a production build, run npm run build followed by npm start.
 
+Run npm run test:accessibility after a build to check every public page. The wording of the privacy, terms and accessibility pages is in src/legal.tsx.
+
+English pages live under /en. Every Arabic text in the code is wrapped in t() and translated in src/english.ts; the build fails if a translation is missing. Workshop text comes from the database and appears as staff wrote it, unless they fill in the optional English boxes. Those need database/english.sql, run once in the Supabase SQL editor.
+
+The faint stone and embroidery backgrounds are drawn by node scripts/patterns.mjs.
+
 Keep .env private. The server reads its Supabase connection from that file. Local forms use the existing live database. Prepared media are in public/media. The optional npm run media command regenerates them from originals using Sharp and FFmpeg.
 
 ## Explore the building

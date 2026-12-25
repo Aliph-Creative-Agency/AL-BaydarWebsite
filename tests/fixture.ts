@@ -8,7 +8,7 @@ import { website } from '../server/site'
 import { readFile } from 'node:fs/promises'
 import { once } from 'node:events'
 
-export async function fixture(atomic = false) {
+export async function fixture(atomic = false, bilingual = atomic) {
   const db = new PGlite({ extensions: { pgcrypto } })
   const secret = randomUUID()
   await db.exec(`create extension pgcrypto;
@@ -26,6 +26,7 @@ export async function fixture(atomic = false) {
     )
     return terms.length ? ' where ' + terms.join(' and ') : ''
   }
+  if (bilingual) await db.exec(await readFile('database/english.sql', 'utf8'))
   if (atomic) {
     await db.exec('create role anon;create role authenticated;create role service_role;')
     await db.exec(await readFile('database/atomic.sql', 'utf8'))
@@ -144,5 +145,6 @@ export const visitor = {
   name: 'زائر للتجربة',
   phone: '0000000000',
   email: 'visitor@example.com',
+  agreed: true,
   subscribed: true,
 }

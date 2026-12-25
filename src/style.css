@@ -322,8 +322,22 @@ nav a:hover:after,
 nav a[aria-current='page']:not([href*='#']):after {
   transform: scaleX(1);
 }
-.bar .btn {
+.barEnd {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.language {
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 9px 4px;
+}
+.language span + span {
+  display: none;
+}
+.bar .btn {
   min-height: 47px;
   font-size: 15px;
   padding: 11px 23px;
@@ -532,7 +546,7 @@ footer .circle:hover {
   height: 7px;
   border-radius: 100%;
   background: var(--gold);
-  margin-left: 10px;
+  margin-inline-end: 10px;
 }
 .topics span:nth-child(even) {
   right: 15%;
@@ -553,7 +567,8 @@ footer .circle:hover {
     transform: translate(4px, -9px);
   }
 }
-/* Keep the calligraphy behind the paper sections and out of the photographs. */
+/* Faint stone and embroidery behind the paper sections, drawn by scripts/patterns.mjs.
+   They run edge to edge and fade out before the next section. */
 .story,
 main.wrap.page,
 #workshops,
@@ -562,44 +577,41 @@ main.wrap.page,
   position: relative;
   isolation: isolate;
 }
+#content {
+  overflow-x: clip;
+}
 :where(.story, main.wrap.page, #workshops, .closing, .modelWrap)::before {
   content: '';
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  top: 0;
-  right: 5%;
-  width: min(51%, 630px);
-  aspect-ratio: 2;
-  background: url('/media/albaydar-wordmark-clean.png') center / contain no-repeat;
-  opacity: 0.05;
+  inset: 0 calc(50% - 50vw);
+  background: url('/media/pattern-stars.svg') center top / 300px;
+  opacity: 0.035;
+  mask-image: linear-gradient(#000 40%, transparent);
 }
-main.wrap.page::before,
+.story::before,
+main.contact::before,
+.modelWrap::before {
+  background: url('/media/pattern-stone.webp') center top / 1000px;
+  opacity: 0.085;
+}
+.story::before {
+  inset-block: calc(-1 * clamp(80px, 9vw, 165px)) -60px;
+}
+main.legal::before,
 #workshops::before {
-  top: 55px;
-  right: auto;
-  left: 2%;
-  width: min(43%, 510px);
-}
-main.wrap.contact::before {
-  right: 0;
-  left: auto;
-  top: 20%;
+  background: url('/media/pattern-cypress.svg') center top / 170px;
+  opacity: 0.03;
 }
 .closing::before {
-  top: 50%;
-  right: 50%;
-  transform: translate(50%, -50%);
-  height: 90%;
-  width: 92%;
-  opacity: 0.065;
+  mask-image: none;
+  opacity: 0.06;
 }
 .modelWrap::before {
-  width: 60%;
-  left: 0;
-  right: auto;
-  top: 2%;
-  opacity: 0.055;
+  inset: -20px;
+  opacity: 0.1;
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
 }
 .story,
 .contact,
@@ -695,7 +707,7 @@ details[open] summary svg {
 .gallery img {
   aspect-ratio: 1.18;
 }
-.gallery button:hover img,
+.gallery > div:hover img,
 .card:hover img,
 .map:hover > img {
   transform: scale(1.05);
@@ -898,6 +910,9 @@ details[open] summary svg {
   gap: 12px;
   align-items: start;
 }
+.card > [dir='auto'] {
+  width: 100%;
+}
 .cover,
 .map {
   position: relative;
@@ -912,7 +927,7 @@ details[open] summary svg {
   border-radius: 40px;
   padding: 4px 15px;
   position: absolute;
-  right: 15px;
+  inset-inline-start: 15px;
   top: 15px;
   font-size: 14px;
 }
@@ -1177,9 +1192,7 @@ footer {
   gap: 20px;
 }
 .footGrid img {
-  margin-right: -26px;
-  filter: invert(1) grayscale(1) contrast(1.65);
-  mix-blend-mode: screen;
+  height: auto;
 }
 footer nav {
   display: grid;
@@ -1245,4 +1258,118 @@ footer .split {
 .map span svg {
   margin-inline-start: auto;
   margin-inline-end: 10px;
+}
+
+.skip {
+  position: fixed;
+  z-index: 100;
+  top: 10px;
+  inset-inline-start: 10px;
+  padding: 10px 20px;
+  border-radius: 40px;
+  background: var(--gold);
+  color: var(--ink);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+#content:focus {
+  outline: none;
+}
+.legal h1 {
+  font-size: clamp(2.3rem, 4.4vw, 4.2rem);
+}
+.legal h2 {
+  margin: 44px 0 10px;
+  font: 700 clamp(1.25rem, 1.8vw, 1.6rem)/1.6 var(--secondary);
+}
+.legal > p + p {
+  margin-top: 16px;
+}
+.legal li {
+  max-width: 65ch;
+  color: var(--muted);
+  line-height: 2.05;
+}
+.legal > ul {
+  padding-inline-start: 22px;
+}
+.legal .form {
+  max-width: 560px;
+}
+.legal :is(p, li) a,
+.check a,
+.notice a,
+.cookies a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.notice {
+  font-size: 13px;
+  line-height: 1.85;
+}
+footer .legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding-bottom: 20px;
+  font-size: 14px;
+}
+.cookies {
+  position: fixed;
+  z-index: 40;
+  bottom: 16px;
+  inset-inline: 16px;
+  max-width: 640px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 10px 34px oklch(0.24 0.012 55 / 0.28);
+}
+.cookies p {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.cookies .btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 22px;
+}
+
+/* English reads from left to right: arrows, drawn lines and sliding panels turn around. */
+[lang='en'] {
+  --turn: -1;
+  /* Neither original typeface has Latin letters. */
+  --display: 'Cairo Variable', sans-serif;
+  --secondary: 'Cairo Variable', sans-serif;
+}
+[lang='en'] :is(h1, h2, h3) {
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+:where([lang='en']) :is(h1, h2) {
+  font-size: clamp(2.4rem, 4.4vw, 4.6rem);
+}
+[lang='en'] :is(p, li) {
+  line-height: 1.8;
+}
+[lang='en'] :is(.lucide-arrow-up-left, .lucide-arrow-left, .lucide-arrow-right) {
+  scale: -1 1;
+}
+[lang='en'] :is(nav a:after, .progress, .sharpening b) {
+  transform-origin: left;
+}
+[lang='en'] .lined svg {
+  scale: -1 1;
+  bottom: 0;
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import { expired, type Staff, type Workshop, type Booking } from '../src/model'
-import type { Store } from './store'
+import type { Fields, Store } from './store'
 export class Failure extends Error {
   constructor(
     message: string,
@@ -18,7 +18,13 @@ const person = z.object({
   phone: str(7, 30),
   email: str(3, 255).toLowerCase().pipe(z.email()),
 })
-const booking = person.extend({ workshop_id: id, subscribed: z.boolean().default(false) })
+// A booking is stored only with agreement, so its creation time also dates the agreement.
+const booking = person.extend({
+  workshop_id: id,
+  subscribed: z.boolean().default(false),
+  agreed: z.literal(true),
+})
+const leaving = person.pick({ email: true })
 const username = str(3, 40).regex(/^[A-Za-z0-9._-]+$/)
 const password = z
   .string()
@@ -32,7 +38,15 @@ export const passwordChange = z
   .object({ current: z.string().min(1).max(200), password, confirm: z.string() })
   .refine((v) => v.password === v.confirm)
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-const workshop = z.object({
+const text = (max: number) => str(0, max).optional()
+const englishText = z.object({
+  title_en: text(200),
+  category_en: text(100),
+  host_en: text(150),
+  excerpt_en: text(600),
+  description_en: text(20000),
+})
+const workshop = englishText.extend({
   id: id.optional(),
   title: str(1, 200),
   slug: z
@@ -123,7 +137,7 @@ export function service(db: Store) {
     if (active.length >= w.capacity) throw full()
   }
   async function book(input: unknown) {
-    const { subscribed, workshop_id, ...values } = booking.parse(input)
+    const { subscribed, workshop_id, agreed: _, ...values } = booking.parse(input)
     if (db.atomic) {
       await db.rpc('baydar_book', {
         p_workshop: workshop_id,
@@ -152,6 +166,9 @@ export function service(db: Store) {
         { id: contact_id },
       )
   }
+  async function unsubscribe(input: unknown) {
+    await db.write('contacts', { subscribed: false }, leaving.parse(input))
+  }
   async function dashboard(me: Staff) {
     const [all, bookings, contacts, team] = await Promise.all([
       db.read('workshops'),
@@ -171,6 +188,14 @@ export function service(db: Store) {
     switch (cmd.action) {
       case 'save': {
         const { id, slug, ...values } = cmd.workshop
+        const [current] = id ? await db.read('workshops', { id }) : []
+        // Empty boxes are stored only over existing text, so saving also works in a
+        // database that does not have the English columns yet.
+        const fields: Fields = {}
+        for (const [key, value] of Object.entries(values))
+          if (!(key in englishText.shape)) fields[key] = value as string | number | null
+          else if (value) fields[key] = value
+          else if (value === '' && current?.[key as keyof typeof current]) fields[key] = null
         if (values.time >= values.duration)
           throw new Failure('وقت الانتهاء يجب أن يكون بعد وقت البداية.')
         const path =
@@ -179,11 +204,11 @@ export function service(db: Store) {
         if (id) {
           const rows = await db.read('workshop_bookings', { workshop_id: id }, 'workshop_id,status')
           if (values.capacity < count(rows, id)) throw new Failure('السعة أقل من عدد الحجوزات الحالية.')
-          await db.write('workshops', { ...values, slug: path }, { id })
+          await db.write('workshops', { ...fields, slug: path }, { id })
         } else {
           const rows = await db.read('workshops', {}, 'sort_order')
           await db.write('workshops', {
-            ...values,
+            ...fields,
             slug: path,
             completed: expired(values),
             sort_order: Math.max(0, ...rows.map((r) => r.sort_order)) + 1,
@@ -252,5 +277,5 @@ export function service(db: Store) {
       }
     }
   }
-  return { list, enqueue, book, dashboard, manage }
+  return { list, enqueue, book, unsubscribe, dashboard, manage }
 }

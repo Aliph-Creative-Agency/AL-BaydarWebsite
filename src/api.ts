@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Workshop } from './model'
+import { inEnglish, type Workshop } from './model'
+import { t, received, english } from './lang'
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -18,11 +19,14 @@ export async function api<T = void>(path: string, data?: unknown): Promise<T> {
     },
     body: upload ? data : JSON.stringify(data),
   }).catch(() => {
-    throw new ApiError('تعذّر الاتصال. تحقّق من الإنترنت وحاول مجددًا.', 0)
+    throw new ApiError(t('تعذّر الاتصال. تحقّق من الإنترنت وحاول مجددًا.'), 0)
   })
   const json = await res.json().catch(() => null)
   if (!res.ok || !json)
-    throw new ApiError(json?.error || 'تعذّر تحميل البيانات، حاول مرّة أخرى.', res.status)
+    throw new ApiError(
+      json?.error ? received(json.error) : t('تعذّر تحميل البيانات، حاول مرّة أخرى.'),
+      res.status,
+    )
   return json
 }
 export function useWorkshops(slug?: string) {
@@ -36,7 +40,7 @@ export function useWorkshops(slug?: string) {
       const request = ++seq
       api<Workshop[]>(path).then(
         (rows) => {
-          if (active && request === seq) set({ path, rows })
+          if (active && request === seq) set({ path, rows: english ? rows.map(inEnglish) : rows })
         },
         (e) => {
           if (active && request === seq) set({ path, error: e.message })

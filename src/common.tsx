@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { MapPin, X } from 'lucide-react'
+import { useRouterState } from '@tanstack/react-router'
+import { t, english } from './lang'
 export const maps = 'https://www.google.com/maps/search/?api=1&query=Mount+of+Olives+Jerusalem'
 export const group = 'https://chat.whatsapp.com/IDQWaDgvgoo7E7T11h5wy0'
 export const instagram = 'https://www.instagram.com/al.baydr/'
@@ -8,12 +10,12 @@ export function Location() {
   return (
     <a className="inline location" href={maps} {...external}>
       <MapPin size={19} />
-      القدس، جبل الزيتون
+      {t('القدس، جبل الزيتون')}
     </a>
   )
 }
 export function Mark() {
-  return <img className="mark" src="/media/albaydar-wordmark-clean.png" alt="البيدر" />
+  return <img className="mark" src="/media/albaydar-wordmark-clean.png" alt={t('البيدر')} />
 }
 export function Dialog({
   title,
@@ -48,13 +50,27 @@ export function Dialog({
       <div className="dialogInner">
         <div className="split">
           <h2>{title}</h2>
-          <button className="circle" aria-label="إغلاق" type="button" onClick={close}>
+          <button className="circle" aria-label={t('إغلاق')} type="button" onClick={close}>
             <X />
           </button>
         </div>
         {children}
       </div>
     </dialog>
+  )
+}
+export function LanguageSwitch() {
+  const { pathname, searchStr, hash } = useRouterState({ select: (s) => s.location })
+  const path = english ? pathname : '/en' + (pathname === '/' ? '' : pathname)
+  return (
+    <a
+      className="language"
+      lang={english ? 'ar' : 'en'}
+      href={path + searchStr + (hash && '#' + hash)}
+    >
+      <span>{english ? t('العربية') : 'English'}</span>
+      <span aria-hidden="true">{english ? t('ع') : 'EN'}</span>
+    </a>
   )
 }
 export function Wheat() {

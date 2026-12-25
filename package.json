@@ -9,6 +9,7 @@
     "test": "tsx --test tests/*.test.ts",
     "media": "node scripts/media.mjs",
     "journeys": "tsx tests/journeys.ts",
+    "test:accessibility": "tsx tests/accessibility.ts",
     "test:cloudflare": "tsx tests/cloudflare.ts",
     "deploy": "npm run build && wrangler deploy",
     "preview:check": "node scripts/preview.mjs"
@@ -41,6 +42,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.185.0",
     "@vitejs/plugin-react": "^5",
+    "axe-core": "^4.14.1",
     "playwright-core": "^1",
     "prettier": "^3",
     "sharp": "^0.34",

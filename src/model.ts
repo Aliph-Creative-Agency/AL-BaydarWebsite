@@ -1,4 +1,9 @@
-export type Workshop = {
+import { t, locale } from './lang'
+// Optional, and absent until database/english.sql has been run.
+type EnglishText = Partial<
+  Record<'title_en' | 'category_en' | 'host_en' | 'excerpt_en' | 'description_en', string | null>
+>
+export type Workshop = EnglishText & {
   id: string
   slug: string
   category: string
@@ -39,7 +44,18 @@ export type Dashboard = {
   bookings: Booking[]
   contacts: Contact[]
 }
-export const statusLabels = { in_progress: 'قيد المتابعة', coming: 'قادم', cancelled: 'ملغى' }
+// English visitors read the English text where staff wrote one, and the original elsewhere.
+export function inEnglish(w: Workshop): Workshop {
+  return {
+    ...w,
+    title: w.title_en || w.title,
+    category: w.category_en || w.category,
+    host: w.host_en || w.host,
+    excerpt: w.excerpt_en || w.excerpt,
+    description: w.description_en || w.description,
+  }
+}
+export const statusLabels = { in_progress: t('قيد المتابعة'), coming: t('قادم'), cancelled: t('ملغى') }
 const venue = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Jerusalem',
   year: 'numeric',
@@ -53,7 +69,7 @@ export function expired(w: Pick<Workshop, 'day' | 'duration'>, now = new Date())
   return w.day + ' ' + w.duration.slice(0, 5) <= venue.format(now)
 }
 export function date(day: string) {
-  return new Date(day + 'T12:00:00Z').toLocaleDateString('ar-PS', {
+  return new Date(day + 'T12:00:00Z').toLocaleDateString(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -62,7 +78,7 @@ export function date(day: string) {
   })
 }
 export function hour(time: string) {
-  return new Date('2000-01-01T' + time.slice(0, 5) + ':00Z').toLocaleTimeString('ar-PS', {
+  return new Date('2000-01-01T' + time.slice(0, 5) + ':00Z').toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: 'UTC',

@@ -1,3 +1,4 @@
+import { t } from './lang'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, RotateCw, Plus, Minus, Maximize, Scan, X, ArrowUpLeft } from 'lucide-react'
 import { images, rooms, type Room, type Scene } from './places'
@@ -40,7 +41,6 @@ export function FloorPlan({ room, open, busy }: { room: Room; open: () => void; 
         type="button"
         className="modelButton"
         disabled={busy}
-        aria-label="مجسّم البيدر"
         aria-haspopup="dialog"
         onClick={open}
         onPointerDown={(e) => {
@@ -78,7 +78,8 @@ export function FloorPlan({ room, open, busy }: { room: Room; open: () => void; 
           />
         </svg>
         <span>
-          مجسّم البيدر<small>اسحب للأسفل أو اضغط</small>
+          {t('مجسّم البيدر')}
+          <small>{t('اسحب للأسفل أو اضغط')}</small>
         </span>
         <ChevronDown size={17} />
       </button>
@@ -95,7 +96,9 @@ function Latest() {
     return (
       <Link to="/workshops/$slug" params={{ slug: next.slug }}>
         <span>
-          <small>الورشة القادمة · {date(next.day)}</small>
+          <small>
+            {t('الورشة القادمة ·')} {date(next.day)}
+          </small>
           {next.title}
         </span>
         <ArrowUpLeft size={17} />
@@ -105,8 +108,8 @@ function Latest() {
   return (
     <a href={instagram} {...external}>
       <span>
-        {rows && <small>ما في ورش متاحة للحجز حالياً</small>}
-        تابع جديد البيدر على إنستغرام
+        {rows && <small>{t('ما في ورش متاحة للحجز حالياً')}</small>}
+        {t('تابع جديد البيدر على إنستغرام')}
       </span>
       <ArrowUpLeft size={17} />
     </a>
@@ -203,7 +206,7 @@ export function House({
   return (
     <dialog
       ref={box}
-      aria-label="مجسّم البيدر"
+      aria-label={t('مجسّم البيدر')}
       className="house"
       onCancel={(e) => {
         e.preventDefault()
@@ -212,8 +215,8 @@ export function House({
     >
       <div className="houseBody">
         <div className="houseBar">
-          <h2>مجسّم البيدر</h2>
-          <button className="circle" aria-label="إغلاق المجسّم" onClick={() => void leave()}>
+          <h2>{t('مجسّم البيدر')}</h2>
+          <button className="circle" aria-label={t('إغلاق المجسّم')} onClick={() => void leave()}>
             <X />
           </button>
         </div>
@@ -233,16 +236,18 @@ export function House({
           </div>
           {status !== 'ready' && (
             <p className="modelMessage" role="status">
-              {status === 'loading' ? 'جارٍ تجهيز المجسّم…' : 'تعذّر عرض المجسّم. اختر مساحة من القائمة.'}
+              {status === 'loading'
+                ? t('جارٍ تجهيز المجسّم…')
+                : t('تعذّر عرض المجسّم. اختر مساحة من القائمة.')}
             </p>
           )}
           <div className="modelTools" hidden={status === 'error'}>
             {(
               [
-                ['rotate', 'تدوير', RotateCw],
-                ['plus', 'تكبير', Plus],
-                ['minus', 'تصغير', Minus],
-                ['reset', 'إعادة ضبط المنظور', Maximize],
+                ['rotate', t('تدوير'), RotateCw],
+                ['plus', t('تكبير'), Plus],
+                ['minus', t('تصغير'), Minus],
+                ['reset', t('إعادة ضبط المنظور'), Maximize],
               ] as const
             ).map(([key, label, Icon]) => (
               <button
@@ -255,11 +260,11 @@ export function House({
               </button>
             ))}
           </div>
-          <small>تصوّر تقريبي للمكان · اسحب لتدوير المجسّم</small>
+          <small>{t('تصوّر تقريبي للمكان · اسحب لتدوير المجسّم')}</small>
         </div>
         <aside className="roomCard">
           <select
-            aria-label="اختر مساحة"
+            aria-label={t('اختر مساحة')}
             value={selected}
             onChange={(e) => select(e.target.value as Room)}
           >
@@ -277,10 +282,10 @@ export function House({
           {selected in images ? (
             <button className="btn gold" onClick={() => void leave(selected as Scene)}>
               <Scan size={20} />
-              ادخل بزاوية 360°
+              {t('ادخل بزاوية 360°')}
             </button>
           ) : (
-            <small>الجولة المصوّرة غير متاحة لهذه الغرفة بعد.</small>
+            <small>{t('الجولة المصوّرة غير متاحة لهذه الغرفة بعد.')}</small>
           )}
           <Latest />
         </aside>

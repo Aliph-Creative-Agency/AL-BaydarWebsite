@@ -212,10 +212,10 @@ dialog.house::backdrop {
   opacity: clamp(0, 1 - var(--approach) * 3, 1);
 }
 .house .roomCard {
-  transform: translateX(calc(68px * var(--approach)));
+  transform: translateX(calc(68px * var(--turn, 1) * var(--approach)));
 }
 .house:not([data-motion='loading']) .modelWrap {
-  transform: translateX(calc(15vw * var(--approach)));
+  transform: translateX(calc(15vw * var(--turn, 1) * var(--approach)));
 }
 .house .modelTools[hidden] {
   display: none;
@@ -305,6 +305,9 @@ dialog.house::backdrop {
   font-size: clamp(12px, 1vw, 17px);
   direction: rtl;
 }
+[lang='en'] .pin {
+  direction: ltr;
+}
 .pin:after {
   content: '';
   position: absolute;
@@ -332,14 +335,14 @@ dialog.house::backdrop {
 .modelTools {
   position: absolute;
   bottom: 2px;
-  left: 0;
+  inset-inline-end: 0;
 }
 .modelTools button {
   padding: 8px 12px;
 }
 .modelWrap small {
   position: absolute;
-  right: 0;
+  inset-inline-start: 0;
   bottom: 12px;
   font-weight: 550;
 }
@@ -407,9 +410,10 @@ dialog.house::backdrop {
   .modelWrap small {
     bottom: 53px;
     text-align: center;
-    left: 0;
+    inset-inline: 0;
   }
   .modelTools {
+    inset-inline: auto;
     left: 50%;
     transform: translateX(-50%);
   }
@@ -495,7 +499,7 @@ dialog.house::backdrop {
   .roomCard h3 {
     font-size: 21px;
     display: inline;
-    margin-left: 8px;
+    margin-inline-end: 8px;
   }
   .roomCard p,
   .roomCard strong {
@@ -588,4 +592,87 @@ dialog.house::backdrop {
   .roomNav .guideRow span {
     display: none;
   }
+}
+
+/* On a phone the tour keeps two large buttons. Everything else waits behind them. */
+.phone .pocket > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.phone .pocket p {
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 5px 16px;
+  border-radius: 30px;
+  background: oklch(0.24 0.012 55 / 0.62);
+  color: white;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.phone .pocket .glass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 8px 10px;
+  font-size: 17px;
+  background: oklch(0.24 0.012 55 / 0.8);
+}
+.phone .pocket .glass:first-child {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.phone .guideCopy .glass {
+  min-height: 48px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+.phone .stageHead .glass {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+.phone .sharpening {
+  inset: 74px 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.phone .sharpening span {
+  display: none;
+}
+.phone .sharpening i {
+  margin: 0;
+  border-radius: 0;
+}
+.roomList {
+  display: grid;
+  gap: 10px;
+}
+.roomList button {
+  display: grid;
+  padding: 12px 18px;
+  text-align: start;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.roomList strong {
+  font: 700 20px/1.6 var(--secondary);
+}
+.roomList span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.roomList [aria-current] {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.roomList [aria-current] span {
+  color: inherit;
 }

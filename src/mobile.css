@@ -55,6 +55,29 @@
   .bar .brandIcon {
     width: 46px;
   }
+  .barEnd {
+    gap: 10px;
+  }
+  .bar .language {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 14px;
+  }
+  .home:not(.fixed) .language {
+    border-color: #ffffff94;
+  }
+  .bar .language span:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .bar .language span + span {
+    display: block;
+  }
 
   .bar .btn {
     min-height: 40px;
@@ -146,13 +169,6 @@
   }
   .gallery strong {
     padding-top: 10px;
-  }
-  .story::before,
-  main.wrap.page::before,
-  #workshops::before {
-    width: 76%;
-    right: auto;
-    left: 0;
   }
   .door {
     font-size: 13px;
@@ -254,7 +270,7 @@
     grid-column: 1/-1;
   }
   .footGrid img {
-    width: 190px;
+    width: 160px;
   }
   footer nav {
     font-size: 14px;

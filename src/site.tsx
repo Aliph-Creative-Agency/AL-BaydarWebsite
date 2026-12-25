@@ -1,10 +1,10 @@
+import { t } from './lang'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useState, useEffect, useRef } from 'react'
 import {
   ArrowDown,
   ArrowUpLeft,
   ArrowLeft,
-  ArrowRight,
   Menu,
   X,
   Volume2,
@@ -16,18 +16,18 @@ import {
   Plus,
 } from 'lucide-react'
 import { FaInstagram, FaFacebookF, FaLinkedinIn, FaTiktok, FaWhatsapp } from 'react-icons/fa6'
-import { Mark, Wheat, Location, external, group, instagram, maps, Dialog } from './common'
+import { Mark, Wheat, Location, external, group, instagram, maps, LanguageSwitch } from './common'
 import { useWorkshops } from './api'
 import { WorkshopList } from './workshops'
 import Tour from './Tour'
 
 const socials = [
-  ['إنستغرام', instagram, FaInstagram],
-  ['فيسبوك', 'https://www.facebook.com/people/Al-Baydar/61591810820698/', FaFacebookF],
-  ['لينكدإن', 'https://www.linkedin.com/company/al-baydar', FaLinkedinIn],
-  ['تيك توك', 'https://www.tiktok.com/@albaydr1', FaTiktok],
+  [t('إنستغرام'), instagram, FaInstagram],
+  [t('فيسبوك'), 'https://www.facebook.com/people/Al-Baydar/61591810820698/', FaFacebookF],
+  [t('لينكدإن'), 'https://www.linkedin.com/company/al-baydar', FaLinkedinIn],
+  [t('تيك توك'), 'https://www.tiktok.com/@albaydr1', FaTiktok],
   [
-    'واتساب',
+    t('واتساب'),
     'https://api.whatsapp.com/send/?phone=972544321251&text&type=phone_number&app_absent=0',
     FaWhatsapp,
   ],
@@ -58,17 +58,17 @@ function Contacts() {
     </div>
   )
 }
-function Nav({ close }: { close?: () => void }) {
+function Nav({ close, label = t('التصفّح الرئيسي') }: { close?: () => void; label?: string }) {
   return (
-    <nav onClick={close} aria-label="التصفّح الرئيسي">
+    <nav onClick={close} aria-label={label}>
       <Link to="/" hash="about">
-        عن البيدر
+        {t('عن البيدر')}
       </Link>
       <Link to="/" hash="community">
-        مساحات البيدر
+        {t('مساحات البيدر')}
       </Link>
-      <Link to="/workshops">ورش العمل</Link>
-      <Link to="/contact">تواصل معنا</Link>
+      <Link to="/workshops">{t('ورش العمل')}</Link>
+      <Link to="/contact">{t('تواصل معنا')}</Link>
     </nav>
   )
 }
@@ -94,18 +94,21 @@ export function SiteHeader() {
           <img
             className="brandIcon"
             src="/media/baydar-square.png"
-            alt="البيدر"
+            alt={t('البيدر')}
             width="60"
             height="60"
           />
         </Link>
         <Nav />
-        <Link to="/workshops" className="btn gold" onClick={() => set(false)}>
-          احجز مقعدك <ArrowUpLeft size={20} />
-        </Link>
+        <div className="barEnd">
+          <LanguageSwitch />
+          <Link to="/workshops" className="btn gold" onClick={() => set(false)}>
+            {t('احجز مقعدك')} <ArrowUpLeft size={20} />
+          </Link>
+        </div>
         <button
           className="menu circle"
-          aria-label={open ? 'إغلاق القائمة' : 'القائمة'}
+          aria-label={open ? t('إغلاق القائمة') : t('القائمة')}
           aria-expanded={open}
           onClick={() => set(!open)}
         >
@@ -126,13 +129,21 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="footGrid">
           <Link to="/">
-            <img alt="البيدر Al Baydar" width="240" src="/media/albaydar-multilingual-wordmark.png" />
+            <img alt={t('البيدر AlBaydar')} width="190" height="149" src="/media/albaydar-footer.webp" />
           </Link>
-          <Nav />
+          <Nav label={t('روابط أسفل الصفحة')} />
           <Contacts />
         </div>
+        <nav className="legalLinks" aria-label={t('معلومات قانونية')}>
+          <Link to="/privacy">{t('سياسة الخصوصية')}</Link>
+          <Link to="/terms">{t('شروط الاستخدام')}</Link>
+          <Link to="/accessibility">{t('إتاحة الموقع')}</Link>
+          <Link to="/unsubscribe">{t('إلغاء الاشتراك')}</Link>
+        </nav>
         <div className="split">
-          <small>© {new Date().getFullYear()} البيدر</small>
+          <small>
+            © {new Date().getFullYear()} {t('البيدر')}
+          </small>
           <Socials />
         </div>
       </div>
@@ -140,9 +151,9 @@ export function SiteFooter() {
   )
 }
 const moments = [
-  ['community', 'مجتمع يلتقي وينتمي'],
-  ['guidance', 'معرفة تُشارك'],
-  ['craft', 'أفكار تتحوّل إلى فعل'],
+  ['community', t('مجتمع يلتقي وينتمي')],
+  ['guidance', t('معرفة تُشارك')],
+  ['craft', t('أفكار تتحوّل إلى فعل')],
 ]
 const photos = ['albaydar-spaces-backdrop.webp', ...moments.map(([id]) => 'about-' + id + '1600.webp')]
 function Hero({ topics }: { topics: string[] }) {
@@ -198,9 +209,9 @@ function Hero({ topics }: { topics: string[] }) {
             <Mark />
           </span>
           <span>
-            بيتٌ للمعرفة{' '}
+            {t('بيتٌ للمعرفة')}{' '}
             <span className={'lined ' + (seen ? 'seen' : '')} ref={word}>
-              والحِرفة
+              {t('والحِرفة')}
               <svg aria-hidden="true" viewBox="0 0 160 13" preserveAspectRatio="none">
                 <path d="M1 9Q59 -4 159 5L150 8Q88 5 32 11L40 8Q24 9 1 12Z" />
               </svg>
@@ -208,11 +219,11 @@ function Hero({ topics }: { topics: string[] }) {
           </span>
         </h1>
         <p>
-          مساحة بتتعلّم فيها، تلتقي، وتعمل أثر.
-          <br /> نجلس معاً، نصنع معاً، ونتعلّم من بعضنا.
+          {t('مساحة بتتعلّم فيها، تلتقي، وتعمل أثر.')}
+          <br /> {t('نجلس معاً، نصنع معاً، ونتعلّم من بعضنا.')}
         </p>
         <a className="btn gold enter" href="#about">
-          تعرّف علينا <ArrowDown size={19} />
+          {t('تعرّف علينا')} <ArrowDown size={19} />
         </a>
       </div>
       <div className="topics" aria-hidden="true">
@@ -225,7 +236,7 @@ function Hero({ topics }: { topics: string[] }) {
         <div className="row slides" dir="ltr">
           <button
             className="circle"
-            aria-label={paused ? 'تشغيل تبديل الصور' : 'إيقاف تبديل الصور'}
+            aria-label={paused ? t('تشغيل تبديل الصور') : t('إيقاف تبديل الصور')}
             onClick={() => pause(!paused)}
           >
             {paused ? <Play /> : <Pause />}
@@ -280,7 +291,7 @@ function StoryVideo() {
         onClick={sound}
         onPlay={() => play(true)}
         onPause={() => play(false)}
-        aria-label="حكاية البيدر"
+        aria-label={t('حكاية البيدر')}
       >
         <source src="/media/story.webm" type="video/webm" />
         <source src="/media/story.mp4" type="video/mp4" />
@@ -288,11 +299,11 @@ function StoryVideo() {
       <div className="split">
         <button className="inline" onClick={sound}>
           {muted ? <VolumeX /> : <Volume2 />}
-          {muted ? 'اضغط لتشغيل الصوت' : 'كتم الصوت'}
+          {muted ? t('اضغط لتشغيل الصوت') : t('كتم الصوت')}
         </button>
         <button
           className="circle"
-          aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
+          aria-label={playing ? t('إيقاف مؤقت') : t('تشغيل')}
           onClick={() => {
             paused.current = playing
             if (playing) video.current!.pause()
@@ -306,33 +317,36 @@ function StoryVideo() {
   )
 }
 function About() {
-  const [active, set] = useState<number | null>(null)
   return (
     <section className="wrap block" id="about">
       <div className="story">
         <div>
           <h2>
-            عن البيدر<span>بداية الحكاية</span>
+            {t('عن البيدر')}
+            <span>{t('بداية الحكاية')}</span>
           </h2>
           <p className="lead">
-            مساحة مجتمعية إبداعية ترافق الشباب والشابات من الفكرة إلى الفعل، ومن العزلة إلى الانتماء.
+            {t(
+              'مساحة مجتمعية إبداعية ترافق الشباب والشابات من الفكرة إلى الفعل، ومن العزلة إلى الانتماء.',
+            )}
           </p>
           <p>
-            في البيدر تلتقي المعرفة بالتجربة والاحتواء. نفتح مساحة آمنة لاكتشاف الذات وبناء المهارات،
-            ليجد كل شاب وشابة المربّي والمرشد والمجتمع الذي يساعدهم على صناعة أثر حقيقي ومستدام.
+            {t(
+              'في البيدر تلتقي المعرفة بالتجربة والاحتواء. نفتح مساحة آمنة لاكتشاف الذات وبناء المهارات، ليجد كل شاب وشابة المربّي والمرشد والمجتمع الذي يساعدهم على صناعة أثر حقيقي ومستدام.',
+            )}
           </p>
           <Location />
           <details>
             <summary>
-              ماذا نقدّم؟ <Plus />
+              {t('ماذا نقدّم؟')} <Plus />
             </summary>
             <ul>
               {[
-                'ورش عمل وتدريب',
-                'جلسات إرشاد وتوجيه',
-                'مساحات عمل مشتركة',
-                'دعم مشاريع شبابية',
-                'فعاليات مجتمعية',
+                t('ورش عمل وتدريب'),
+                t('جلسات إرشاد وتوجيه'),
+                t('مساحات عمل مشتركة'),
+                t('دعم مشاريع شبابية'),
+                t('فعاليات مجتمعية'),
               ].map((t) => (
                 <li key={t}>{t}</li>
               ))}
@@ -342,7 +356,7 @@ function About() {
         <StoryVideo />
       </div>
       <div className="values">
-        {['مجتمع داعم', 'مساحة للمبادرة', 'أثر يستمر'].map((v) => (
+        {[t('مجتمع داعم'), t('مساحة للمبادرة'), t('أثر يستمر')].map((v) => (
           <span key={v}>
             <Wheat />
             {v}
@@ -350,31 +364,15 @@ function About() {
         ))}
       </div>
       <div className="gallery">
-        {moments.map(([id, text], i) => (
-          <button key={id} onClick={() => set(i)}>
+        {moments.map(([id, text]) => (
+          <div key={id}>
             <span>
               <img loading="lazy" alt="" src={'/media/about-' + id + '720.webp'} />
             </span>
-            <strong>
-              {text}
-              <ArrowUpLeft size={20} />
-            </strong>
-          </button>
+            <strong>{text}</strong>
+          </div>
         ))}
       </div>
-      {active !== null && (
-        <Dialog title={moments[active][1]} close={() => set(null)}>
-          <img alt={moments[active][1]} src={'/media/about-' + moments[active][0] + '1600.webp'} />
-          <div className="row">
-            <button className="circle" aria-label="السابق" onClick={() => set((active + 2) % 3)}>
-              <ArrowRight />
-            </button>
-            <button className="circle" aria-label="التالي" onClick={() => set((active + 1) % 3)}>
-              <ArrowLeft />
-            </button>
-          </div>
-        </Dialog>
-      )}
     </section>
   )
 }
@@ -387,17 +385,17 @@ export function Home() {
       <Tour />
       <section className="block wrap" id="workshops">
         <div className="split title">
-          <h2>ورش العمل</h2>
+          <h2>{t('ورش العمل')}</h2>
           <Link className="inline underline" to="/workshops">
-            كل الورش <ArrowLeft size={19} />
+            {t('كل الورش')} <ArrowLeft size={19} />
           </Link>
         </div>
         <WorkshopList {...state} rows={state.rows?.slice(0, 3)} />
       </section>
       <div className="closing">
         <Wheat />
-        <h2>البيدر مش بس مكان…</h2>
-        <p>هو مساحة بتتعلّم فيها، تشتغل، تلتقي، وتعمل أثر.</p>
+        <h2>{t('البيدر مش بس مكان…')}</h2>
+        <p>{t('هو مساحة بتتعلّم فيها، تشتغل، تلتقي، وتعمل أثر.')}</p>
       </div>
     </main>
   )
@@ -406,19 +404,19 @@ export function Contact() {
   return (
     <main className="wrap page contact">
       <section>
-        <h1>تواصل معنا</h1>
+        <h1>{t('تواصل معنا')}</h1>
         <Contacts />
         <Socials />
         <a className="btn" href={group} {...external}>
           <FaWhatsapp />
-          انضم لمجموعة الواتساب <ArrowUpLeft />
+          {t('انضم لمجموعة الواتساب')} <ArrowUpLeft />
         </a>
       </section>
       <a className="map" href={maps} {...external}>
-        <img src="/media/albaydar-spaces-backdrop.webp" alt="مدخل البيدر" />
+        <img src="/media/albaydar-spaces-backdrop.webp" alt={t('مدخل البيدر')} />
         <span>
           <img src="/media/H-01-Locaiton720.webp" alt="" />
-          افتح الموقع على الخريطة <ArrowUpLeft />
+          {t('افتح الموقع على الخريطة')} <ArrowUpLeft />
         </span>
       </a>
     </main>
